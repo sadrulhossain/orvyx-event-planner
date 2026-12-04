@@ -119,3 +119,17 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - A new service needs `restart: always`, a `healthcheck`, the `logging` anchor and a `depends_on` with `condition: service_healthy`.
 - The portal builds on first container start (it needs the API); bump `IMAGE_ID` per release. The php entrypoint migrates and caches config; seeders are run by hand (UPGRADE.md).
 - Backups: `scripts/backup.sh` / `restore.sh`. Anything new that holds state (a volume) must be added to both.
+
+## Events (phase EV1)
+- Models: `EventType`, `Event` (status draft|published|closed), `Speaker` and `EventSession` and `TicketType` (all belong to one event), `Registration`
+  (pending|confirmed|cancelled, unique `reference_code` like `EV-7KQ3M9XP`). `Event::description` goes through `HtmlSanitizer`.
+- Seats: pending and confirmed registrations hold seats (`Registration::ACTIVE`); cancelled ones free them. A booking must fit both the ticket
+  type `quantity` and the event `capacity`. Never count seats outside `Services/RegistrationService`, which locks the event row inside a transaction.
+- Free tickets (price 0) are confirmed at once; paid ones stay pending until staff confirm (`PATCH /v1/registrations/{id}` with `status`).
+  `checked_in: true|false` sets or clears `checked_in_at`. Restoring a cancelled registration re-checks the seats.
+- Public: `GET public/event-types`, `public/events` (`type`, `when=upcoming|past`, 12 per page), `public/events/{slug}` (sessions, speakers, tickets with `seats_left`),
+  `POST public/events/{slug}/registrations` (limiter `registration`, honeypot `website`). Drafts answer 404. The registrant gets only a reference code back, never other people's data.
+- Admin routes use the dashed resource name (`event-types`, `ticket-types`, `sessions`) with permission prefixes `event_types`, `ticket_types`, `sessions`, `events`, `speakers`,
+  `registrations` (view and update only). Lists take an `event_id` filter; registrations take `status`, `ticket_type_id` and `q`. Events, ticket types and event types that are in use refuse deletion (422).
+- Public content models (events, types, speakers, sessions, ticket types) are observed for the portal revalidate webhook; `Registration` is private and is not.
+- Demo data: `Database\Seeders\Site\SiteEventsSeeder` (part of `SiteDataSeeder`), idempotent.

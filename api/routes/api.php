@@ -3,6 +3,10 @@
 use App\Http\Controllers\Api\V1\ContactController;
 use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\EventController;
+use App\Http\Controllers\Api\V1\EventImageController;
+use App\Http\Controllers\Api\V1\EventSessionController;
+use App\Http\Controllers\Api\V1\EventTypeController;
 use App\Http\Controllers\Api\V1\GalleryItemController;
 use App\Http\Controllers\Api\V1\GalleryItemImageController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -13,6 +17,8 @@ use App\Http\Controllers\Api\V1\MeMenusController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\PermissionController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\PublicEventController;
+use App\Http\Controllers\Api\V1\RegistrationController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SectionController;
 use App\Http\Controllers\Api\V1\SectionImageController;
@@ -21,10 +27,13 @@ use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\ServiceImageController;
 use App\Http\Controllers\Api\V1\SettingController;
 use App\Http\Controllers\Api\V1\SettingImageController;
+use App\Http\Controllers\Api\V1\SpeakerController;
+use App\Http\Controllers\Api\V1\SpeakerImageController;
 use App\Http\Controllers\Api\V1\TeamMemberController;
 use App\Http\Controllers\Api\V1\TeamMemberImageController;
 use App\Http\Controllers\Api\V1\TestimonialController;
 use App\Http\Controllers\Api\V1\TestimonialImageController;
+use App\Http\Controllers\Api\V1\TicketTypeController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Middleware\LocalizePublicResponse;
 use Illuminate\Support\Facades\Route;
@@ -42,7 +51,13 @@ Route::prefix('v1')->group(function (): void {
         Route::get('public/testimonials', [TestimonialController::class, 'publicIndex']);
         Route::get('public/team', [TeamMemberController::class, 'publicIndex']);
         Route::get('public/gallery', [GalleryItemController::class, 'publicIndex']);
+        Route::get('public/event-types', [PublicEventController::class, 'types']);
+        Route::get('public/events', [PublicEventController::class, 'index']);
+        Route::get('public/events/{slug}', [PublicEventController::class, 'show']);
     });
+
+    // Registration form: throttled per visitor; capacity is checked inside the service.
+    Route::post('public/events/{slug}/registrations', [PublicEventController::class, 'register'])->middleware('throttle:registration');
 
     // Contact form: captcha first, then the throttled submit.
     Route::get('public/captcha', [ContactController::class, 'captcha'])->middleware('throttle:30,1');
@@ -99,6 +114,18 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('gallery', GalleryItemController::class)->parameters(['gallery' => 'gallery_item']);
         Route::post('gallery/{gallery_item}/image', [GalleryItemImageController::class, 'store']);
         Route::delete('gallery/{gallery_item}/image', [GalleryItemImageController::class, 'destroy']);
+
+        // Events: types, events (+ cover), speakers (+ photo), sessions, ticket types, registrations (no create/delete)
+        Route::apiResource('event-types', EventTypeController::class)->parameters(['event-types' => 'event_type']);
+        Route::apiResource('events', EventController::class);
+        Route::post('events/{event}/image', [EventImageController::class, 'store']);
+        Route::delete('events/{event}/image', [EventImageController::class, 'destroy']);
+        Route::apiResource('speakers', SpeakerController::class);
+        Route::post('speakers/{speaker}/image', [SpeakerImageController::class, 'store']);
+        Route::delete('speakers/{speaker}/image', [SpeakerImageController::class, 'destroy']);
+        Route::apiResource('sessions', EventSessionController::class)->parameters(['sessions' => 'event_session']);
+        Route::apiResource('ticket-types', TicketTypeController::class)->parameters(['ticket-types' => 'ticket_type']);
+        Route::apiResource('registrations', RegistrationController::class)->only(['index', 'show', 'update']);
 
         // Contact inbox (no create/delete)
         Route::apiResource('contact-messages', ContactMessageController::class)

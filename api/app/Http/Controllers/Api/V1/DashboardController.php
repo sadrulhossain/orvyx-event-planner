@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
+use App\Models\Event;
 use App\Models\GalleryItem;
+use App\Models\Registration;
 use App\Models\Service;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
@@ -16,6 +18,8 @@ class DashboardController extends Controller
 {
     /** Counted models. The key is the response key and the permission prefix (`<key>.view`). */
     private const COUNTED = [
+        'events' => Event::class,
+        'registrations' => Registration::class,
         'services' => Service::class,
         'testimonials' => Testimonial::class,
         'team' => TeamMember::class,

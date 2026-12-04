@@ -2,7 +2,7 @@
 
 use App\Jobs\SendRevalidateWebhook;
 use App\Models\ContactMessage;
-use AppModelsService;
+use App\Models\Service;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;

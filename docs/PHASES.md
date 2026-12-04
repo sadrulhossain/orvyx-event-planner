@@ -30,7 +30,7 @@ Tick a phase only when it is finished and committed.
 | Done | # | Phase | Scope / files |
 |------|---|-------|---------------|
 | [x] | EV0 | Fork and rename | identity sweep, own ports and names, trim pricing, FAQ and blog (docs/TRIM.md) |
-| [ ] | EV1 | Events API | event types, events, sessions, speakers, ticket types, registrations, public list, detail and registration with capacity check, demo seeders, feature tests |
+| [x] | EV1 | Events API | event types, events, sessions, speakers, ticket types, registrations, public list, detail and registration with capacity check, demo seeders, feature tests |
 | [ ] | EV2 | Events admin | event screens, registrations list with confirm and cancel, CSV export, check-in screen, remaining capacity |
 | [ ] | EV3 | Event portal | homepage, events list with calendar view, event detail, registration form and confirmation email, past events gallery, enquiry form, both languages |
 | [ ] | EV4 | Tickets and reminders | QR ticket, ICS file, waiting list with promotion, reminder emails, dashboard summary |
