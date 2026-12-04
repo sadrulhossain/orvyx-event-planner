@@ -143,3 +143,11 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - Staff reach check-in with `registrations.update`; CSV export needs `registrations.export` (admin only). `GET /v1/registrations/export` takes the same filters as the list and
   streams a UTF-8 CSV; cells that start with `=`, `+`, `-`, `@`, tab or CR are prefixed with `'`. The browser cannot send the bearer token on a plain link, so `lib/download.ts` fetches the file and saves the blob.
 - Seats: admin events carry `seats_taken` and `seats_left`, ticket types carry `seats_left`. The registrations list takes `checked_in=1|0` for the door counts.
+
+## Event portal (phase EV3)
+- Pages: `/events` (list or `?view=calendar&month=YYYY-MM`, `?type=` filter), `/events/[slug]` (schedule by day, speakers, venue map link, tickets, photos, schema.org Event), `/events/[slug]/register`,
+  `/registration/[code]` (dynamic, noindex), `/past-events`, `/enquiry`. Home's `events` section shows the next three. Views are in `components/events/`; date helpers in `lib/events.ts` (always `EVENT_TZ`).
+- Forms are client components posting to a route handler that relays to the API (`app/api/events/[slug]/register`, `app/api/enquiry`), the same pattern as `/api/contact`; field errors come back as `error.details`.
+- Fetches of `/public/events` revalidate every 60 s and carry the tags of all tables an event page shows (see `TAGS` in `lib/api.ts`); `/public/registrations/*` is `no-store`.
+- The calendar is a server-rendered month grid: a dot per day on a phone, event names from `sm` up, and the month's events always listed below the grid.
+- API: `GET public/events?month=&per_page=`, `GET public/registrations/{code}` (throttle `lookup`), `POST enquiries` (throttle `enquiry`), `RegistrationConfirmed` and `NewEnquiry` notifications (queued).

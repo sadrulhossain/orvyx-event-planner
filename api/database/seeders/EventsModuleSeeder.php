@@ -22,6 +22,7 @@ class EventsModuleSeeder extends ModuleSeeder
         return [
             ...$crud('event_types'), ...$crud('events'), ...$crud('speakers'), ...$crud('sessions'), ...$crud('ticket_types'),
             'registrations.view', 'registrations.update', 'registrations.export',
+            'enquiries.view', 'enquiries.update', 'enquiries.delete',
         ];
     }
 
@@ -32,6 +33,7 @@ class EventsModuleSeeder extends ModuleSeeder
                 ['title' => 'Events', 'permission' => 'events.view', 'path' => '/events', 'icon' => 'calendar', 'sort' => 10],
                 ['title' => 'Registrations', 'permission' => 'registrations.view', 'path' => '/registrations', 'icon' => 'users', 'sort' => 20],
                 ['title' => 'Check-in', 'permission' => 'registrations.update', 'path' => '/check-in', 'icon' => 'check', 'sort' => 25],
+                ['title' => 'Enquiries', 'permission' => 'enquiries.view', 'path' => '/enquiries', 'icon' => 'mail', 'sort' => 27],
                 ['title' => 'Event types', 'permission' => 'event_types.view', 'path' => '/event-types', 'icon' => 'tag', 'sort' => 30],
             ]],
         ];

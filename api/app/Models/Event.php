@@ -59,6 +59,12 @@ class Event extends Model
         return $this->hasMany(TicketType::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    /** @return HasMany<GalleryItem, $this> */
+    public function gallery(): HasMany
+    {
+        return $this->hasMany(GalleryItem::class)->where('is_visible', true)->orderBy('sort_order')->orderBy('id');
+    }
+
     /** @return HasMany<Registration, $this> */
     public function registrations(): HasMany
     {

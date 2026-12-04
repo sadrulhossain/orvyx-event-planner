@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  *
  * @property Carbon|null $checked_in_at
  */
-#[Fillable(['event_id', 'ticket_type_id', 'reference_code', 'name', 'phone', 'email', 'quantity', 'status', 'checked_in_at'])]
+#[Fillable(['event_id', 'ticket_type_id', 'reference_code', 'name', 'phone', 'email', 'quantity', 'status', 'locale', 'checked_in_at'])]
 class Registration extends Model
 {
     public const PENDING = 'pending';

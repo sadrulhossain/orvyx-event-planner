@@ -5,18 +5,15 @@ namespace Database\Seeders\Site;
 use App\Models\Service;
 use Illuminate\Database\Seeder;
 
-/** Sample services (no images; add them in the admin). Run by hand (see SiteSettingsSeeder). */
+/** Sample services: the three kinds of event the planner organises for clients (no images; add them in the admin). Run by hand (see SiteSettingsSeeder). */
 class SiteServicesSeeder extends Seeder
 {
     public function run(): void
     {
         $rows = [
-            ['Business strategy', 'ব্যবসায়িক কৌশল', 'A clear plan for the next one to three years: goals, priorities and the steps to reach them.', 'আগামী এক থেকে তিন বছরের জন্য একটি স্পষ্ট পরিকল্পনা: লক্ষ্য, অগ্রাধিকার এবং সেখানে পৌঁছানোর ধাপসমূহ।'],
-            ['Marketing and branding', 'মার্কেটিং ও ব্র্যান্ডিং', 'Positioning, website and campaigns that bring in the right customers.', 'সঠিক গ্রাহক আনার মতো পজিশনিং, ওয়েবসাইট ও ক্যাম্পেইন।'],
-            ['Financial planning', 'আর্থিক পরিকল্পনা', 'Budgets, forecasts and cash-flow reviews so you always know where you stand.', 'বাজেট, পূর্বাভাস ও নগদ প্রবাহের পর্যালোচনা, যাতে আপনি সবসময় নিজের অবস্থান জানতে পারেন।'],
-            ['Operations review', 'কার্যক্রম পর্যালোচনা', 'We find the bottlenecks in your processes and fix them with simple, lasting changes.', 'আমরা আপনার প্রক্রিয়ার বাধাগুলো খুঁজে বের করি এবং সহজ, স্থায়ী পরিবর্তনের মাধ্যমে সমাধান করি।'],
-            ['Team coaching', 'টিম কোচিং', 'Hiring, onboarding and leadership support for growing teams.', 'বেড়ে ওঠা দলের জন্য নিয়োগ, অনবোর্ডিং ও নেতৃত্ব সহায়তা।'],
-            ['Digital transformation', 'ডিজিটাল রূপান্তর', 'Pick and roll out the tools that save time instead of adding work.', 'কাজ বাড়ানোর বদলে সময় বাঁচায় এমন টুল বেছে নিন এবং চালু করুন।'],
+            ['Wedding planning', 'বিবাহ পরিকল্পনা', 'Holud, akd and reception: venue, catering, decor, photography and a day-of coordinator, handled end to end so the family can enjoy the day.', 'হলুদ, আকদ ও বৌভাত: ভেন্যু, খাবার, সাজসজ্জা, ফটোগ্রাফি ও অনুষ্ঠানের দিনের সমন্বয়কারী, শুরু থেকে শেষ পর্যন্ত আমরা সামলাই যেন পরিবার দিনটি উপভোগ করতে পারে।'],
+            ['Corporate events', 'কর্পোরেট অনুষ্ঠান', 'Annual dinners, product launches, conferences and team days with registration, ticketing and check-in built in.', 'বার্ষিক নৈশভোজ, পণ্য উন্মোচন, সম্মেলন ও টিম ডে, নিবন্ধন, টিকিট ও চেক-ইনসহ।'],
+            ['Birthday and family celebrations', 'জন্মদিন ও পারিবারিক উৎসব', 'Milestone birthdays, aqiqah and anniversaries for ten to two hundred guests, with themes, music and a menu to match.', 'দশ থেকে দুইশ অতিথির জন্য বিশেষ জন্মদিন, আকিকা ও বার্ষিকী, থিম, গান ও মানানসই খাবারসহ।'],
         ];
 
         foreach ($rows as $i => [$title, $title2, $description, $description2]) {

@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { getList, type GalleryItem, type Section, type Service, type Settings, type TeamMember, type Testimonial } from '../../lib/api'
+import { getEvents, getList, type GalleryItem, type Section, type Service, type Settings, type TeamMember, type Testimonial } from '../../lib/api'
 import { localePath, type Messages } from '../../lib/i18n'
+import { EventCard } from '../events/EventCard'
 import { Picture } from '../Media'
 import { DefaultMark } from '../SiteLogo'
 
@@ -188,6 +189,33 @@ const Testimonials: SectionView = async ({ section, locale, messages, page }) =>
   )
 }
 
+/** The next upcoming events (three on Home), each a card; the section's own page lists them all with the calendar. */
+const Events: SectionView = async ({ section, locale, messages, page }) => {
+  const events = await getEvents(locale, { per_page: page ? 50 : 3 })
+
+  return (
+    <Frame section={section} page={page} tint>
+      {events.length === 0 ? (
+        <p className="text-center text-ink-muted">{messages.events.empty}</p>
+      ) : (
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {events.map((e) => (
+            <EventCard key={e.id} event={e} locale={locale} messages={messages} />
+          ))}
+        </ul>
+      )}
+      {!page && (
+        <p className="mt-8 text-center">
+          <Link href={localePath(locale, '/events')} className={btnGhost}>
+            {messages.events.moreEvents}
+            <Arrow />
+          </Link>
+        </p>
+      )}
+    </Frame>
+  )
+}
+
 const Gallery: SectionView = async ({ section, locale, messages, page }) => {
   const items = await getList<GalleryItem>(locale, 'gallery')
 
@@ -282,6 +310,7 @@ const Generic: SectionView = ({ section, page }) => (
 
 const views: Record<string, SectionView> = {
   hero: Hero,
+  events: Events,
   about: About,
   services: Services,
   testimonials: Testimonials,

@@ -405,6 +405,392 @@
                 }
             }
         },
+        "/v1/enquiries": {
+            "post": {
+                "operationId": "enquiry.store",
+                "description": "Throttled per visitor; the honeypot field `website` must stay empty. The owner is emailed.\nAnswers `{\"data\":{\"received\":true}}`.",
+                "summary": "Send an enquiry for a custom event (public)",
+                "tags": [
+                    "Enquiry"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreEnquiryRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "received": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "received"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "get": {
+                "operationId": "enquiries.index",
+                "description": "Newest first, 50 per page. Optional filter: `status` (new, contacted, closed).",
+                "summary": "List enquiries",
+                "tags": [
+                    "Enquiry"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `EnquiryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "allOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/EnquiryResource"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "type"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/v1/enquiries/{enquiry}": {
+            "get": {
+                "operationId": "enquiries.show",
+                "summary": "Show an enquiry",
+                "tags": [
+                    "Enquiry"
+                ],
+                "parameters": [
+                    {
+                        "name": "enquiry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The enquiry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`EnquiryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/EnquiryResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "type"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "enquiries.update",
+                "summary": "Update an enquiry's status (new, contacted, closed)",
+                "tags": [
+                    "Enquiry"
+                ],
+                "parameters": [
+                    {
+                        "name": "enquiry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The enquiry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateEnquiryRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`EnquiryResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/EnquiryResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "type"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "enquiries.destroy",
+                "summary": "Delete an enquiry",
+                "tags": [
+                    "Enquiry"
+                ],
+                "parameters": [
+                    {
+                        "name": "enquiry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The enquiry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/events": {
             "get": {
                 "operationId": "events.index",
@@ -1262,6 +1648,15 @@
                 "tags": [
                     "GalleryItem"
                 ],
+                "parameters": [
+                    {
+                        "name": "event_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Array of `GalleryItemResource`",
@@ -1728,7 +2123,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "id": {
-                                                    "type": "string"
+                                                    "type": "integer"
                                                 },
                                                 "name": {
                                                     "type": "string"
@@ -1816,7 +2211,7 @@
                                             "type": "object",
                                             "properties": {
                                                 "id": {
-                                                    "type": "string"
+                                                    "type": "integer"
                                                 },
                                                 "name": {
                                                     "type": "string"
@@ -2221,7 +2616,7 @@
         "/v1/public/events": {
             "get": {
                 "operationId": "publicEvent.index",
-                "description": "Published and closed events with remaining seats, 12 per page. Filters: `type` (event type slug),\n`when` = `upcoming` (default order: soonest first) or `past` (latest first). No authentication.",
+                "description": "Published and closed events with remaining seats, 12 per page (`per_page` up to 50). Filters: `type` (event type slug),\n`month` (YYYY-MM, events that run in that month, for calendars), `when` = `upcoming` (soonest first, the default) or `past`\n(latest first). No authentication.",
                 "summary": "List events (public)",
                 "tags": [
                     "PublicEvent"
@@ -2384,6 +2779,28 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "month must be YYYY-MM."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -2487,6 +2904,46 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/v1/public/registrations/{code}": {
+            "get": {
+                "operationId": "publicEvent.registration",
+                "description": "For the confirmation page: the registrant's name, status, tickets and event, never the phone or email. The code is the secret; lookups are throttled.",
+                "summary": "Look up a registration by reference code (public)",
+                "tags": [
+                    "PublicEvent"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PublicRegistrationResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/PublicRegistrationResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3406,7 +3863,7 @@
         },
         "/v1/hero": {
             "get": {
-                "operationId": "v1.sectionPanel.show_20",
+                "operationId": "v1.sectionPanel.show_22",
                 "description": "Title and text (both languages) and image of the hero or about section.",
                 "summary": "Show a section panel",
                 "tags": [
@@ -3440,7 +3897,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.sectionPanel.update_21",
+                "operationId": "v1.sectionPanel.update_23",
                 "description": "Partial update of the title and text (both languages).",
                 "summary": "Update a section panel",
                 "tags": [
@@ -3488,7 +3945,7 @@
         },
         "/v1/hero/image": {
             "post": {
-                "operationId": "v1.sectionPanel.storeImage_22",
+                "operationId": "v1.sectionPanel.storeImage_24",
                 "description": "Multipart field `image` (jpeg, png or webp). Replaces the current image.",
                 "summary": "Upload the section image",
                 "tags": [
@@ -3535,7 +3992,7 @@
                 }
             },
             "delete": {
-                "operationId": "v1.sectionPanel.destroyImage_23",
+                "operationId": "v1.sectionPanel.destroyImage_25",
                 "summary": "Remove the section image",
                 "tags": [
                     "SectionPanel"
@@ -3570,7 +4027,7 @@
         },
         "/v1/about": {
             "get": {
-                "operationId": "v1.sectionPanel.show_24",
+                "operationId": "v1.sectionPanel.show_26",
                 "description": "Title and text (both languages) and image of the hero or about section.",
                 "summary": "Show a section panel",
                 "tags": [
@@ -3604,7 +4061,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.sectionPanel.update_25",
+                "operationId": "v1.sectionPanel.update_27",
                 "description": "Partial update of the title and text (both languages).",
                 "summary": "Update a section panel",
                 "tags": [
@@ -3652,7 +4109,7 @@
         },
         "/v1/about/image": {
             "post": {
-                "operationId": "v1.sectionPanel.storeImage_26",
+                "operationId": "v1.sectionPanel.storeImage_28",
                 "description": "Multipart field `image` (jpeg, png or webp). Replaces the current image.",
                 "summary": "Upload the section image",
                 "tags": [
@@ -3699,7 +4156,7 @@
                 }
             },
             "delete": {
-                "operationId": "v1.sectionPanel.destroyImage_27",
+                "operationId": "v1.sectionPanel.destroyImage_29",
                 "summary": "Remove the section image",
                 "tags": [
                     "SectionPanel"
@@ -6088,7 +6545,7 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "name": {
                         "type": "string"
@@ -6097,19 +6554,33 @@
                         "type": "string"
                     },
                     "phone": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "subject": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "message": {
                         "type": "string"
                     },
                     "read_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     },
                     "created_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6124,14 +6595,95 @@
                 ],
                 "title": "ContactMessageResource"
             },
+            "EnquiryResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "event_type_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "type": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/EventTypeResource"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "event_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "guests": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "budget": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "email",
+                    "event_type_id",
+                    "event_date",
+                    "guests",
+                    "budget",
+                    "message",
+                    "status",
+                    "created_at"
+                ],
+                "title": "EnquiryResource"
+            },
             "EventResource": {
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "event_type_id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "type": {
                         "$ref": "#/components/schemas/EventTypeResource"
@@ -6140,22 +6692,37 @@
                         "type": "string"
                     },
                     "title_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "slug": {
                         "type": "string"
                     },
                     "summary": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "summary_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "starts_at": {
                         "type": "string",
@@ -6166,22 +6733,37 @@
                         "format": "date-time"
                     },
                     "venue_name": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_name_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_address": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_address_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_map_url": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "capacity": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "seats_taken": {
                         "type": "integer"
@@ -6194,7 +6776,11 @@
                         "type": "string"
                     },
                     "updated_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6227,25 +6813,37 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "event_id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "speaker_id": {
-                        "type": "string"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "title": {
                         "type": "string"
                     },
                     "title_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "starts_at": {
                         "type": "string",
@@ -6256,10 +6854,16 @@
                         "format": "date-time"
                     },
                     "room": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "room_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -6281,19 +6885,22 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "name": {
                         "type": "string"
                     },
                     "name_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "slug": {
                         "type": "string"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -6309,35 +6916,58 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
+                    },
+                    "event_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "title": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "title_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "caption": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "caption_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "image": {
                         "type": "string"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "is_visible": {
-                        "type": "string"
+                        "type": "boolean"
                     },
                     "updated_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
                     "id",
+                    "event_id",
                     "title",
                     "title_2nd",
                     "caption",
@@ -6353,10 +6983,13 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "parent_id": {
-                        "type": "string"
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "depth": {
                         "description": "Set by MenuController::index: rows come depth-first, so the UI can indent without rebuilding the tree.",
@@ -6376,16 +7009,25 @@
                         "type": "string"
                     },
                     "icon": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "path": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "permission_name": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "sort": {
-                        "type": "string"
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -6404,7 +7046,7 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "type": {
                         "$ref": "#/components/schemas/EventTypeResource"
@@ -6413,16 +7055,25 @@
                         "type": "string"
                     },
                     "title_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "slug": {
                         "type": "string"
                     },
                     "summary": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "summary_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "starts_at": {
                         "type": "string",
@@ -6433,19 +7084,34 @@
                         "format": "date-time"
                     },
                     "venue_name": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_name_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_address": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_address_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "venue_map_url": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "image": {
                         "type": "string"
@@ -6460,10 +7126,16 @@
                         "type": "integer"
                     },
                     "description": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "sessions": {
                         "type": "array",
@@ -6477,25 +7149,40 @@
                             "$ref": "#/components/schemas/SpeakerResource"
                         }
                     },
+                    "gallery": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GalleryItemResource"
+                        }
+                    },
                     "ticket_types": {
                         "type": "array",
                         "items": {
                             "type": "object",
                             "properties": {
                                 "id": {
-                                    "type": "string"
+                                    "type": "integer"
                                 },
                                 "name": {
                                     "type": "string"
                                 },
                                 "name_2nd": {
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "description": {
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "description_2nd": {
-                                    "type": "string"
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "price": {
                                     "type": "string"
@@ -6570,7 +7257,7 @@
                         "type": "string"
                     },
                     "quantity": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "event": {
                         "type": "object",
@@ -6579,7 +7266,10 @@
                                 "type": "string"
                             },
                             "title_2nd": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "slug": {
                                 "type": "string"
@@ -6603,7 +7293,10 @@
                                 "type": "string"
                             },
                             "name_2nd": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "price": {
                                 "type": "string"
@@ -6630,25 +7323,28 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "reference_code": {
                         "type": "string"
                     },
                     "event_id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "event": {
                         "type": "object",
                         "properties": {
                             "id": {
-                                "type": "string"
+                                "type": "integer"
                             },
                             "title": {
                                 "type": "string"
                             },
                             "title_2nd": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "starts_at": {
                                 "type": "string",
@@ -6663,19 +7359,22 @@
                         ]
                     },
                     "ticket_type_id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "ticket_type": {
                         "type": "object",
                         "properties": {
                             "id": {
-                                "type": "string"
+                                "type": "integer"
                             },
                             "name": {
                                 "type": "string"
                             },
                             "name_2nd": {
-                                "type": "string"
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             },
                             "price": {
                                 "type": "string"
@@ -6698,7 +7397,7 @@
                         "type": "string"
                     },
                     "quantity": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "status": {
                         "type": "string"
@@ -6711,7 +7410,11 @@
                         "format": "date-time"
                     },
                     "created_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6769,7 +7472,7 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "name": {
                         "type": "string"
@@ -6790,7 +7493,7 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "key": {
                         "type": "string"
@@ -6799,25 +7502,38 @@
                         "type": "string"
                     },
                     "title_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "content": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "content_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "image": {
                         "type": "string"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "is_visible": {
-                        "type": "string"
+                        "type": "boolean"
                     },
                     "updated_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6838,31 +7554,44 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "title": {
                         "type": "string"
                     },
                     "title_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "image": {
                         "type": "string"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "is_visible": {
-                        "type": "string"
+                        "type": "boolean"
                     },
                     "updated_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6885,19 +7614,34 @@
                         "type": "string"
                     },
                     "site_name_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "tagline": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "tagline_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "currency": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "currency_symbol": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "logo": {
                         "type": "string"
@@ -6906,25 +7650,45 @@
                         "type": "string"
                     },
                     "address": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "address_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "phone": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "email": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "hours": {
-                        "type": "string"
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
                     },
                     "social_links": {
                         "type": "string"
                     },
                     "updated_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -6950,34 +7714,49 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "event_id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "name": {
                         "type": "string"
                     },
                     "name_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "role": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "role_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "bio": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "bio_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "image": {
                         "type": "string"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -7044,6 +7823,71 @@
                     "captcha_answer"
                 ],
                 "title": "StoreContactMessageRequest"
+            },
+            "StoreEnquiryRequest": {
+                "type": "object",
+                "description": "Public enquiry form for a custom event. Anonymous; the honeypot field `website` must stay empty.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "phone": {
+                        "type": "string",
+                        "pattern": "^[0-9+()\\-\\s]{6,30}$",
+                        "maxLength": 30
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "email",
+                        "maxLength": 190
+                    },
+                    "event_type_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "event_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "guests": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 1,
+                        "maximum": 100000
+                    },
+                    "budget": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1000000000
+                    },
+                    "message": {
+                        "type": "string",
+                        "maxLength": 3000
+                    },
+                    "website": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name",
+                    "phone",
+                    "message"
+                ],
+                "title": "StoreEnquiryRequest"
             },
             "StoreEventImageRequest": {
                 "type": "object",
@@ -7323,6 +8167,12 @@
                         ],
                         "maxLength": 255
                     },
+                    "event_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
                     "sort_order": {
                         "type": "integer",
                         "minimum": 0,
@@ -7359,6 +8209,16 @@
                         "type": "integer",
                         "minimum": 1,
                         "maximum": 10
+                    },
+                    "lang": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "en",
+                            null
+                        ]
                     },
                     "website": {
                         "type": "string"
@@ -7799,7 +8659,7 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "name": {
                         "type": "string"
@@ -7808,25 +8668,38 @@
                         "type": "string"
                     },
                     "role_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "bio": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "bio_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "image": {
                         "type": "string"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "is_visible": {
-                        "type": "string"
+                        "type": "boolean"
                     },
                     "updated_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -7847,34 +8720,47 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "author_name": {
                         "type": "string"
                     },
                     "author_role": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "author_role_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "quote": {
                         "type": "string"
                     },
                     "quote_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "image": {
                         "type": "string"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "is_visible": {
-                        "type": "string"
+                        "type": "boolean"
                     },
                     "updated_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -7895,28 +8781,37 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "event_id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "name": {
                         "type": "string"
                     },
                     "name_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "description_2nd": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "price": {
                         "type": "string"
                     },
                     "quantity": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "seats_left": {
                         "type": "integer"
@@ -7936,7 +8831,7 @@
                         "format": "date-time"
                     },
                     "sort_order": {
-                        "type": "string"
+                        "type": "integer"
                     }
                 },
                 "required": [
@@ -7954,6 +8849,23 @@
                     "sort_order"
                 ],
                 "title": "TicketTypeResource"
+            },
+            "UpdateEnquiryRequest": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "new",
+                            "contacted",
+                            "closed"
+                        ]
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "title": "UpdateEnquiryRequest"
             },
             "UpdateEventRequest": {
                 "type": "object",
@@ -8181,6 +9093,12 @@
                             "null"
                         ],
                         "maxLength": 255
+                    },
+                    "event_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     },
                     "sort_order": {
                         "type": "integer",
@@ -8783,7 +9701,7 @@
                 "type": "object",
                 "properties": {
                     "id": {
-                        "type": "string"
+                        "type": "integer"
                     },
                     "name": {
                         "type": "string"
@@ -8800,7 +9718,11 @@
                         "type": "boolean"
                     },
                     "created_at": {
-                        "type": "string"
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
                     }
                 },
                 "required": [

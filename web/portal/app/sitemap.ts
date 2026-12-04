@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { getList, getSections, type Service } from '../lib/api'
+import { getEvents, getList, getSections, type Service } from '../lib/api'
 import { defaultLocale, localePath, locales } from '../lib/i18n'
 import { SECTION_PAGES } from '../lib/section-page'
 import { absolute } from '../lib/seo'
@@ -12,10 +12,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sections = await getSections(defaultLocale)
   const services = sections.some((s) => s.key === 'services') ? await getList<Service>(defaultLocale, 'services') : []
 
+  const [upcoming, past] = await Promise.all([getEvents(defaultLocale), getEvents(defaultLocale, { when: 'past' })])
+
   const paths: { path: string; modified?: string }[] = [
     { path: '/' },
     ...sections.flatMap((s) => (SECTION_PAGES[s.key] ? [{ path: SECTION_PAGES[s.key]! }] : [])),
     { path: '/contact' },
+    { path: '/past-events' },
+    { path: '/enquiry' },
+    ...[...upcoming, ...past].map((e) => ({ path: `/events/${e.slug}` })),
     { path: '/privacy' },
     { path: '/terms' },
     ...services.map((s) => ({ path: `/services/${s.id}` })),

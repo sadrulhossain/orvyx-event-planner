@@ -16,3 +16,10 @@ export function formatPrice(amount: string | number, settings: Pick<Settings, 'c
 export function featureList(features: string | null | undefined): string[] {
   return (features ?? '').split('\n').map((line) => line.trim()).filter(Boolean)
 }
+
+/** The shape of an amount in the site's currency with an `{amount}` placeholder (the client formats the number): "৳{amount}" or "BDT {amount}". */
+export function priceTemplate(settings: Pick<Settings, 'currency' | 'currency_symbol'>): string {
+  const symbol = settings.currency_symbol?.trim()
+
+  return symbol ? `${symbol}{amount}` : settings.currency?.trim() ? `${settings.currency.trim()} {amount}` : '{amount}'
+}

@@ -11,13 +11,14 @@ class SiteSectionsSeeder extends Seeder
     public function run(): void
     {
         $copy = [
-            'hero' => ['Grow with confidence', 'আত্মবিশ্বাসের সাথে এগিয়ে যান', 'We help local businesses plan, launch and scale with clear, honest guidance and hands-on support.', 'স্থানীয় ব্যবসাকে পরিকল্পনা, শুরু এবং প্রসারে আমরা সহায়তা করি স্পষ্ট ও সৎ দিকনির্দেশনা এবং সরাসরি সহযোগিতার মাধ্যমে।'],
-            'about' => ['About us', 'আমাদের সম্পর্কে', "Northwind started in 2012 with a simple idea: small businesses deserve the same quality of advice as large ones.\n\nToday our team of specialists supports more than 300 clients across retail, hospitality and professional services.", "নর্থউইন্ড ২০১২ সালে একটি সহজ ধারণা নিয়ে শুরু হয়েছিল: বড় প্রতিষ্ঠানের মতো ছোট ব্যবসাও সমান মানের পরামর্শ পাওয়ার যোগ্য।\n\nআজ আমাদের বিশেষজ্ঞ দল খুচরা, আতিথেয়তা ও পেশাদার সেবা খাতের ৩০০-র বেশি ক্লায়েন্টকে সহায়তা করছে।"],
-            'services' => ['Our services', 'আমাদের সেবা', 'From strategy to day-to-day delivery, here is how we can help.', 'কৌশল থেকে দৈনন্দিন বাস্তবায়ন পর্যন্ত, আমরা যেভাবে সহায়তা করতে পারি।'],
-            'testimonials' => ['What clients say', 'ক্লায়েন্টরা যা বলেন', 'Real feedback from the people we work with.', 'আমাদের সাথে কাজ করা মানুষদের প্রকৃত মতামত।'],
-            'gallery' => ['Gallery', 'গ্যালারি', 'A look at our work and our workspace.', 'আমাদের কাজ এবং কর্মস্থলের একটি ঝলক।'],
-            'team' => ['Meet the team', 'আমাদের দলের সাথে পরিচিত হন', 'The people behind your results.', 'আপনার সাফল্যের পেছনের মানুষগুলো।'],
-            'contact' => ['Get in touch', 'যোগাযোগ করুন', 'Tell us about your project and we will reply within one working day.', 'আপনার প্রকল্প সম্পর্কে আমাদের জানান, আমরা এক কার্যদিবসের মধ্যে উত্তর দেব।'],
+            'hero' => ['Events people remember', 'যে অনুষ্ঠান মনে থাকে', 'We plan weddings, corporate events and conferences, and we run registration, tickets and check-in for open events.', 'আমরা বিয়ে, কর্পোরেট অনুষ্ঠান ও সম্মেলন পরিকল্পনা করি, এবং উন্মুক্ত অনুষ্ঠানের নিবন্ধন, টিকিট ও চেক-ইন চালাই।'],
+            'events' => ['Upcoming events', 'আসন্ন অনুষ্ঠান', 'Pick an event, choose your ticket and register in a minute.', 'একটি অনুষ্ঠান বেছে নিন, টিকিট নিন এবং এক মিনিটে নিবন্ধন করুন।'],
+            'about' => ['About us', 'আমাদের সম্পর্কে', "Orvyx Events started in Banani in 2014 with one wedding and a very long checklist.\n\nToday our team plans family celebrations and runs public events for companies, communities and charities across Bangladesh.", "অর্ভিক্স ইভেন্টস ২০১৪ সালে বনানীতে একটি বিয়ে আর একটি অনেক লম্বা চেকলিস্ট নিয়ে শুরু হয়েছিল।\n\nআজ আমাদের দল পারিবারিক উৎসব পরিকল্পনা করে এবং সারা বাংলাদেশে কোম্পানি, সংগঠন ও দাতব্য প্রতিষ্ঠানের জন্য উন্মুক্ত অনুষ্ঠান চালায়।"],
+            'services' => ['What we plan', 'আমরা যা পরিকল্পনা করি', 'Three kinds of event, planned end to end.', 'তিন ধরনের অনুষ্ঠান, শুরু থেকে শেষ পর্যন্ত পরিকল্পিত।'],
+            'testimonials' => ['What clients say', 'ক্লায়েন্টরা যা বলেন', 'Brides, organisers and companies we have worked with.', 'যাদের সাথে আমরা কাজ করেছি সেই কনে, আয়োজক ও কোম্পানির কথা।'],
+            'gallery' => ['Gallery', 'গ্যালারি', 'Moments from our events.', 'আমাদের অনুষ্ঠানের কিছু মুহূর্ত।'],
+            'team' => ['Meet the team', 'আমাদের দলের সাথে পরিচিত হন', 'The people who run your day.', 'যারা আপনার দিনটি চালান।'],
+            'contact' => ['Get in touch', 'যোগাযোগ করুন', 'Questions about an event or a booking? We reply within one working day.', 'কোনো অনুষ্ঠান বা বুকিং নিয়ে প্রশ্ন? আমরা এক কার্যদিবসের মধ্যে উত্তর দিই।'],
         ];
 
         $order = 0;

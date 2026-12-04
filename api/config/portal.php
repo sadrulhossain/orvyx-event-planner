@@ -18,4 +18,7 @@ return [
 
     'revalidate_secret' => env('PORTAL_REVALIDATE_SECRET'),
 
+    // Public origin of the portal: links in emails.
+    'site_url' => env('SITE_URL'),
+
 ];

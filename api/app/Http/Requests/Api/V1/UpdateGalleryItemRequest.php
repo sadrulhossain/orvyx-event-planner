@@ -24,6 +24,7 @@ class UpdateGalleryItemRequest extends FormRequest
                 'title' => ['sometimes', 'nullable', 'string', 'max:150'],
                 'caption' => ['sometimes', 'nullable', 'string', 'max:255'],
             ]),
+            'event_id' => ['sometimes', 'nullable', 'integer', 'exists:events,id'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:65535'],
             'is_visible' => ['sometimes', 'boolean'],
         ];

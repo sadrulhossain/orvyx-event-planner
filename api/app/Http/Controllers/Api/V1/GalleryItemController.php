@@ -8,6 +8,7 @@ use App\Http\Requests\Api\V1\UpdateGalleryItemRequest;
 use App\Http\Resources\Api\V1\GalleryItemResource;
 use App\Models\GalleryItem;
 use App\Services\MediaService;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -19,9 +20,15 @@ class GalleryItemController extends Controller
      *
      * Visible gallery items ordered by `sort_order`. No authentication.
      */
-    public function publicIndex(): AnonymousResourceCollection
+    public function publicIndex(Request $request): AnonymousResourceCollection
     {
-        return GalleryItemResource::collection(GalleryItem::query()->where('is_visible', true)->orderBy('sort_order')->orderBy('id')->get());
+        $query = GalleryItem::query()->where('is_visible', true);
+
+        if ($request->filled('event_id')) {
+            $query->where('event_id', $request->query('event_id'));
+        }
+
+        return GalleryItemResource::collection($query->orderBy('sort_order')->orderBy('id')->get());
     }
 
     /**

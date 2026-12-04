@@ -123,6 +123,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List enquiries
+         * @description Newest first, 50 per page. Optional filter: `status` (new, contacted, closed).
+         */
+        get: operations["enquiries.index"];
+        put?: never;
+        /**
+         * Send an enquiry for a custom event (public)
+         * @description Throttled per visitor; the honeypot field `website` must stay empty. The owner is emailed.
+         *     Answers `{"data":{"received":true}}`.
+         */
+        post: operations["enquiry.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/enquiries/{enquiry}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Show an enquiry */
+        get: operations["enquiries.show"];
+        /** Update an enquiry's status (new, contacted, closed) */
+        put: operations["enquiries.update"];
+        post?: never;
+        /** Delete an enquiry */
+        delete: operations["enquiries.destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events": {
         parameters: {
             query?: never;
@@ -560,8 +604,9 @@ export interface paths {
         };
         /**
          * List events (public)
-         * @description Published and closed events with remaining seats, 12 per page. Filters: `type` (event type slug),
-         *     `when` = `upcoming` (default order: soonest first) or `past` (latest first). No authentication.
+         * @description Published and closed events with remaining seats, 12 per page (`per_page` up to 50). Filters: `type` (event type slug),
+         *     `month` (YYYY-MM, events that run in that month, for calendars), `when` = `upcoming` (soonest first, the default) or `past`
+         *     (latest first). No authentication.
          */
         get: operations["publicEvent.index"];
         put?: never;
@@ -608,6 +653,26 @@ export interface paths {
          *     Keep the returned `reference_code`.
          */
         post: operations["publicEvent.register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look up a registration by reference code (public)
+         * @description For the confirmation page: the registrant's name, status, tickets and event, never the phone or email. The code is the secret; lookups are throttled.
+         */
+        get: operations["publicEvent.registration"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -834,7 +899,7 @@ export interface paths {
          * Show a section panel
          * @description Title and text (both languages) and image of the hero or about section.
          */
-        get: operations["v1.sectionPanel.show_20"];
+        get: operations["v1.sectionPanel.show_22"];
         put?: never;
         post?: never;
         delete?: never;
@@ -844,7 +909,7 @@ export interface paths {
          * Update a section panel
          * @description Partial update of the title and text (both languages).
          */
-        patch: operations["v1.sectionPanel.update_21"];
+        patch: operations["v1.sectionPanel.update_23"];
         trace?: never;
     };
     "/v1/hero/image": {
@@ -860,9 +925,9 @@ export interface paths {
          * Upload the section image
          * @description Multipart field `image` (jpeg, png or webp). Replaces the current image.
          */
-        post: operations["v1.sectionPanel.storeImage_22"];
+        post: operations["v1.sectionPanel.storeImage_24"];
         /** Remove the section image */
-        delete: operations["v1.sectionPanel.destroyImage_23"];
+        delete: operations["v1.sectionPanel.destroyImage_25"];
         options?: never;
         head?: never;
         patch?: never;
@@ -879,7 +944,7 @@ export interface paths {
          * Show a section panel
          * @description Title and text (both languages) and image of the hero or about section.
          */
-        get: operations["v1.sectionPanel.show_24"];
+        get: operations["v1.sectionPanel.show_26"];
         put?: never;
         post?: never;
         delete?: never;
@@ -889,7 +954,7 @@ export interface paths {
          * Update a section panel
          * @description Partial update of the title and text (both languages).
          */
-        patch: operations["v1.sectionPanel.update_25"];
+        patch: operations["v1.sectionPanel.update_27"];
         trace?: never;
     };
     "/v1/about/image": {
@@ -905,9 +970,9 @@ export interface paths {
          * Upload the section image
          * @description Multipart field `image` (jpeg, png or webp). Replaces the current image.
          */
-        post: operations["v1.sectionPanel.storeImage_26"];
+        post: operations["v1.sectionPanel.storeImage_28"];
         /** Remove the section image */
-        delete: operations["v1.sectionPanel.destroyImage_27"];
+        delete: operations["v1.sectionPanel.destroyImage_29"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1425,123 +1490,145 @@ export interface components {
     schemas: {
         /** ContactMessageResource */
         ContactMessageResource: {
-            id: string;
+            id: number;
             name: string;
             email: string;
-            phone: string;
-            subject: string;
+            phone: string | null;
+            subject: string | null;
             message: string;
-            read_at: string;
-            created_at: string;
+            /** Format: date-time */
+            read_at: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+        };
+        /** EnquiryResource */
+        EnquiryResource: {
+            id: number;
+            name: string;
+            phone: string;
+            email: string | null;
+            event_type_id: number | null;
+            type?: components["schemas"]["EventTypeResource"] | null;
+            event_date: string | null;
+            guests: number | null;
+            budget: number | null;
+            message: string;
+            status: string;
+            /** Format: date-time */
+            created_at: string | null;
         };
         /** EventResource */
         EventResource: {
-            id: string;
-            event_type_id: string;
+            id: number;
+            event_type_id: number;
             type?: components["schemas"]["EventTypeResource"];
             title: string;
-            title_2nd: string;
+            title_2nd: string | null;
             slug: string;
-            summary: string;
-            summary_2nd: string;
-            description: string;
-            description_2nd: string;
+            summary: string | null;
+            summary_2nd: string | null;
+            description: string | null;
+            description_2nd: string | null;
             /** Format: date-time */
             starts_at: string;
             /** Format: date-time */
             ends_at: string;
-            venue_name: string;
-            venue_name_2nd: string;
-            venue_address: string;
-            venue_address_2nd: string;
-            venue_map_url: string;
-            capacity: string;
+            venue_name: string | null;
+            venue_name_2nd: string | null;
+            venue_address: string | null;
+            venue_address_2nd: string | null;
+            venue_map_url: string | null;
+            capacity: number;
             seats_taken: number;
             seats_left: unknown;
             image: string;
             status: string;
-            updated_at: string;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** EventSessionResource */
         EventSessionResource: {
-            id: string;
-            event_id: string;
-            speaker_id: string;
+            id: number;
+            event_id: number;
+            speaker_id: number | null;
             title: string;
-            title_2nd: string;
-            description: string;
-            description_2nd: string;
+            title_2nd: string | null;
+            description: string | null;
+            description_2nd: string | null;
             /** Format: date-time */
             starts_at: string;
             /** Format: date-time */
             ends_at: string;
-            room: string;
-            room_2nd: string;
+            room: string | null;
+            room_2nd: string | null;
         };
         /** EventTypeResource */
         EventTypeResource: {
-            id: string;
+            id: number;
             name: string;
-            name_2nd: string;
+            name_2nd: string | null;
             slug: string;
-            sort_order: string;
+            sort_order: number;
         };
         /** GalleryItemResource */
         GalleryItemResource: {
-            id: string;
-            title: string;
-            title_2nd: string;
-            caption: string;
-            caption_2nd: string;
+            id: number;
+            event_id: number | null;
+            title: string | null;
+            title_2nd: string | null;
+            caption: string | null;
+            caption_2nd: string | null;
             image: string;
-            sort_order: string;
-            is_visible: string;
-            updated_at: string;
+            sort_order: number;
+            is_visible: boolean;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** MenuResource */
         MenuResource: {
-            id: string;
-            parent_id: string;
+            id: number;
+            parent_id: number | null;
             /** @description Set by MenuController::index: rows come depth-first, so the UI can indent without rebuilding the tree. */
             depth: string | 0;
             title: string;
-            icon: string;
-            path: string;
-            permission_name: string;
-            sort: string;
+            icon: string | null;
+            path: string | null;
+            permission_name: string | null;
+            sort: number;
         };
         /** PublicEventResource */
         PublicEventResource: {
-            id: string;
+            id: number;
             type?: components["schemas"]["EventTypeResource"];
             title: string;
-            title_2nd: string;
+            title_2nd: string | null;
             slug: string;
-            summary: string;
-            summary_2nd: string;
+            summary: string | null;
+            summary_2nd: string | null;
             /** Format: date-time */
             starts_at: string;
             /** Format: date-time */
             ends_at: string;
-            venue_name: string;
-            venue_name_2nd: string;
-            venue_address: string;
-            venue_address_2nd: string;
-            venue_map_url: string;
+            venue_name: string | null;
+            venue_name_2nd: string | null;
+            venue_address: string | null;
+            venue_address_2nd: string | null;
+            venue_map_url: string | null;
             image: string;
             status: string;
             registration_open: boolean;
             seats_left: number;
-            description?: string;
-            description_2nd?: string;
+            description?: string | null;
+            description_2nd?: string | null;
             sessions?: components["schemas"]["EventSessionResource"][];
             speakers?: components["schemas"]["SpeakerResource"][];
+            gallery?: components["schemas"]["GalleryItemResource"][];
             ticket_types?: {
-                id: string;
+                id: number;
                 name: string;
-                name_2nd: string;
-                description: string;
-                description_2nd: string;
+                name_2nd: string | null;
+                description: string | null;
+                description_2nd: string | null;
                 price: string;
                 seats_left: number;
                 on_sale: boolean;
@@ -1556,47 +1643,48 @@ export interface components {
             reference_code: string;
             status: string;
             name: string;
-            quantity: string;
+            quantity: number;
             event: {
                 title: string;
-                title_2nd: string;
+                title_2nd: string | null;
                 slug: string;
                 /** Format: date-time */
                 starts_at: string;
             };
             ticket_type: {
                 name: string;
-                name_2nd: string;
+                name_2nd: string | null;
                 price: string;
             };
         };
         /** RegistrationResource */
         RegistrationResource: {
-            id: string;
+            id: number;
             reference_code: string;
-            event_id: string;
+            event_id: number;
             event?: {
-                id: string;
+                id: number;
                 title: string;
-                title_2nd: string;
+                title_2nd: string | null;
                 /** Format: date-time */
                 starts_at: string;
             };
-            ticket_type_id: string;
+            ticket_type_id: number;
             ticket_type?: {
-                id: string;
+                id: number;
                 name: string;
-                name_2nd: string;
+                name_2nd: string | null;
                 price: string;
             };
             name: string;
             phone: string;
             email: string;
-            quantity: string;
+            quantity: number;
             status: string;
             /** Format: date-time */
             checked_in_at: string | null;
-            created_at: string;
+            /** Format: date-time */
+            created_at: string | null;
         };
         /** ReorderMenusRequest */
         ReorderMenusRequest: {
@@ -1608,65 +1696,68 @@ export interface components {
         };
         /** RoleResource */
         RoleResource: {
-            id: string;
+            id: number;
             name: string;
             permissions: unknown[];
         };
         /** SectionResource */
         SectionResource: {
-            id: string;
+            id: number;
             key: string;
             title: string;
-            title_2nd: string;
-            content: string;
-            content_2nd: string;
+            title_2nd: string | null;
+            content: string | null;
+            content_2nd: string | null;
             image: string;
-            sort_order: string;
-            is_visible: string;
-            updated_at: string;
+            sort_order: number;
+            is_visible: boolean;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** ServiceResource */
         ServiceResource: {
-            id: string;
+            id: number;
             title: string;
-            title_2nd: string;
-            description: string;
-            description_2nd: string;
+            title_2nd: string | null;
+            description: string | null;
+            description_2nd: string | null;
             image: string;
-            sort_order: string;
-            is_visible: string;
-            updated_at: string;
+            sort_order: number;
+            is_visible: boolean;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** SettingResource */
         SettingResource: {
             site_name: string;
-            site_name_2nd: string;
-            tagline: string;
-            tagline_2nd: string;
-            currency: string;
-            currency_symbol: string;
+            site_name_2nd: string | null;
+            tagline: string | null;
+            tagline_2nd: string | null;
+            currency: string | null;
+            currency_symbol: string | null;
             logo: string;
             favicon: string;
-            address: string;
-            address_2nd: string;
-            phone: string;
-            email: string;
-            hours: string;
+            address: string | null;
+            address_2nd: string | null;
+            phone: string | null;
+            email: string | null;
+            hours: unknown[] | null;
             social_links: string;
-            updated_at: string;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** SpeakerResource */
         SpeakerResource: {
-            id: string;
-            event_id: string;
+            id: number;
+            event_id: number;
             name: string;
-            name_2nd: string;
-            role: string;
-            role_2nd: string;
-            bio: string;
-            bio_2nd: string;
+            name_2nd: string | null;
+            role: string | null;
+            role_2nd: string | null;
+            bio: string | null;
+            bio_2nd: string | null;
             image: string;
-            sort_order: string;
+            sort_order: number;
         };
         /**
          * StoreContactMessageRequest
@@ -1681,6 +1772,23 @@ export interface components {
             message: string;
             captcha_id: string;
             captcha_answer: number;
+            website?: string;
+        };
+        /**
+         * StoreEnquiryRequest
+         * @description Public enquiry form for a custom event. Anonymous; the honeypot field `website` must stay empty.
+         */
+        StoreEnquiryRequest: {
+            name: string;
+            phone: string;
+            /** Format: email */
+            email?: string | null;
+            event_type_id?: number | null;
+            /** Format: date-time */
+            event_date?: string | null;
+            guests?: number | null;
+            budget?: number | null;
+            message: string;
             website?: string;
         };
         /** StoreEventImageRequest */
@@ -1751,6 +1859,7 @@ export interface components {
             caption?: string | null;
             title_2nd?: string | null;
             caption_2nd?: string | null;
+            event_id?: number | null;
             sort_order?: number;
             is_visible?: boolean;
         };
@@ -1765,6 +1874,8 @@ export interface components {
             /** Format: email */
             email: string;
             quantity: number;
+            /** @enum {string|null} */
+            lang?: "en" | null;
             website?: string;
         };
         /** StoreRoleRequest */
@@ -1896,46 +2007,53 @@ export interface components {
         };
         /** TeamMemberResource */
         TeamMemberResource: {
-            id: string;
+            id: number;
             name: string;
             role: string;
-            role_2nd: string;
-            bio: string;
-            bio_2nd: string;
+            role_2nd: string | null;
+            bio: string | null;
+            bio_2nd: string | null;
             image: string;
-            sort_order: string;
-            is_visible: string;
-            updated_at: string;
+            sort_order: number;
+            is_visible: boolean;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** TestimonialResource */
         TestimonialResource: {
-            id: string;
+            id: number;
             author_name: string;
-            author_role: string;
-            author_role_2nd: string;
+            author_role: string | null;
+            author_role_2nd: string | null;
             quote: string;
-            quote_2nd: string;
+            quote_2nd: string | null;
             image: string;
-            sort_order: string;
-            is_visible: string;
-            updated_at: string;
+            sort_order: number;
+            is_visible: boolean;
+            /** Format: date-time */
+            updated_at: string | null;
         };
         /** TicketTypeResource */
         TicketTypeResource: {
-            id: string;
-            event_id: string;
+            id: number;
+            event_id: number;
             name: string;
-            name_2nd: string;
-            description: string;
-            description_2nd: string;
+            name_2nd: string | null;
+            description: string | null;
+            description_2nd: string | null;
             price: string;
-            quantity: string;
+            quantity: number;
             seats_left: number;
             /** Format: date-time */
             sales_start_at: string | null;
             /** Format: date-time */
             sales_end_at: string | null;
-            sort_order: string;
+            sort_order: number;
+        };
+        /** UpdateEnquiryRequest */
+        UpdateEnquiryRequest: {
+            /** @enum {string} */
+            status: "new" | "contacted" | "closed";
         };
         /** UpdateEventRequest */
         UpdateEventRequest: {
@@ -1988,6 +2106,7 @@ export interface components {
             caption?: string | null;
             title_2nd?: string | null;
             caption_2nd?: string | null;
+            event_id?: number | null;
             sort_order?: number;
             is_visible?: boolean;
         };
@@ -2132,13 +2251,14 @@ export interface components {
         };
         /** UserResource */
         UserResource: {
-            id: string;
+            id: number;
             name: string;
             email: string;
             /** @description The superadmin role is not assignable here, so it is left out of the editable list. */
             roles: unknown[];
             is_superadmin: boolean;
-            created_at: string;
+            /** Format: date-time */
+            created_at: string | null;
         };
     };
     responses: {
@@ -2382,6 +2502,170 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "enquiries.index": {
+        parameters: {
+            query?: {
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `EnquiryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: (components["schemas"]["EnquiryResource"] & Record<string, never>)[];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+        };
+    };
+    "enquiry.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreEnquiryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            received: boolean;
+                        };
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "enquiries.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The enquiry ID */
+                enquiry: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `EnquiryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EnquiryResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "enquiries.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The enquiry ID */
+                enquiry: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEnquiryRequest"];
+            };
+        };
+        responses: {
+            /** @description `EnquiryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EnquiryResource"] & Record<string, never>;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "enquiries.destroy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The enquiry ID */
+                enquiry: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "events.index": {
@@ -2866,7 +3150,9 @@ export interface operations {
     };
     "galleryItem.publicIndex": {
         parameters: {
-            query?: never;
+            query?: {
+                event_id?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3164,7 +3450,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: string;
+                            id: number;
                             name: string;
                             email: string;
                             is_superadmin: boolean;
@@ -3201,7 +3487,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: string;
+                            id: number;
                             name: string;
                             email: string;
                             is_superadmin: boolean;
@@ -3437,6 +3723,21 @@ export interface operations {
                     };
                 };
             };
+            /** @description An error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example month must be YYYY-MM.
+                         */
+                        message: string;
+                    };
+                };
+            };
         };
     };
     "publicEvent.show": {
@@ -3490,6 +3791,30 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "publicEvent.registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PublicRegistrationResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PublicRegistrationResource"];
+                    };
+                };
+            };
         };
     };
     "registration.export": {
@@ -3960,7 +4285,7 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
-    "v1.sectionPanel.show_20": {
+    "v1.sectionPanel.show_22": {
         parameters: {
             query?: never;
             header?: never;
@@ -3984,7 +4309,7 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "v1.sectionPanel.update_21": {
+    "v1.sectionPanel.update_23": {
         parameters: {
             query?: never;
             header?: never;
@@ -4013,7 +4338,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.storeImage_22": {
+    "v1.sectionPanel.storeImage_24": {
         parameters: {
             query?: never;
             header?: never;
@@ -4042,7 +4367,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.destroyImage_23": {
+    "v1.sectionPanel.destroyImage_25": {
         parameters: {
             query?: never;
             header?: never;
@@ -4066,7 +4391,7 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "v1.sectionPanel.show_24": {
+    "v1.sectionPanel.show_26": {
         parameters: {
             query?: never;
             header?: never;
@@ -4090,7 +4415,7 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "v1.sectionPanel.update_25": {
+    "v1.sectionPanel.update_27": {
         parameters: {
             query?: never;
             header?: never;
@@ -4119,7 +4444,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.storeImage_26": {
+    "v1.sectionPanel.storeImage_28": {
         parameters: {
             query?: never;
             header?: never;
@@ -4148,7 +4473,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.destroyImage_27": {
+    "v1.sectionPanel.destroyImage_29": {
         parameters: {
             query?: never;
             header?: never;

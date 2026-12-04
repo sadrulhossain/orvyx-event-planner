@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 class RegistrationService
 {
     /**
-     * @param  array{ticket_type_id: int, name: string, phone: string, email: string, quantity: int}  $data
+     * @param  array{ticket_type_id: int, name: string, phone: string, email: string, quantity: int, lang?: string|null}  $data
      *
      * @throws ValidationException when the event or ticket cannot be booked, or too few seats are left
      */
@@ -51,6 +51,7 @@ class RegistrationService
                 'email' => $data['email'],
                 'quantity' => $data['quantity'],
                 // Free tickets are confirmed at once; paid ones wait for the organiser to confirm the payment.
+                'locale' => $data['lang'] ?? null,
                 'status' => $ticket->isFree() ? Registration::CONFIRMED : Registration::PENDING,
             ]);
         });

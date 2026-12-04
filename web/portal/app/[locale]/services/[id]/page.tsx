@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Picture } from '../../../../components/Media'
-import { getSettings, getService } from '../../../../lib/api'
+import { getSections, getService, getSettings } from '../../../../lib/api'
 import { getMessages, isLocale, localePath } from '../../../../lib/i18n'
 import { pageMetadata } from '../../../../lib/seo'
 

@@ -106,6 +106,7 @@ export const modules: CrudConfig[] = [
     fields: [
       { name: 'title', label: 'Title', bilingual: true },
       { name: 'caption', label: 'Caption', bilingual: true },
+      { name: 'event_id', label: 'Event', type: 'select', hint: 'Set it for a photo of a past event; it then shows on the page of that event.', optionsFrom: { endpoint: '/v1/events', map: (e: { id: number; title: string }) => ({ value: e.id, label: e.title }) } },
       { name: 'sort_order', label: 'Order', type: 'number', initial: 0 },
       { name: 'is_visible', label: 'Visible', type: 'checkbox', initial: true },
     ],

@@ -50,6 +50,7 @@ class PublicEventResource extends JsonResource
                 'description_2nd' => $this->description_2nd,
                 'sessions' => EventSessionResource::collection($this->sessions),
                 'speakers' => SpeakerResource::collection($this->speakers),
+                'gallery' => GalleryItemResource::collection($this->gallery),
                 'ticket_types' => $this->ticketTypes->map(fn (TicketType $ticket) => [
                     'id' => $ticket->id,
                     'name' => $ticket->name,

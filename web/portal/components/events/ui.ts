@@ -1,0 +1,6 @@
+export const wrap = 'mx-auto max-w-6xl px-4 py-10 sm:py-14'
+export const card = 'relative rounded-lg border border-line bg-surface shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift'
+export const btnPrimary = 'inline-flex items-center justify-center rounded-full bg-brand-600 px-7 py-3 font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-lift'
+export const btnGhost = 'inline-flex items-center justify-center rounded-full border border-brand-200 bg-white/70 px-6 py-2.5 font-semibold text-brand-700 transition hover:border-brand-400 hover:bg-white'
+export const control = 'w-full rounded-md border border-line bg-surface px-4 py-3 shadow-sm focus:outline-2 focus:outline-brand-500'
+export const h1 = 'font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl'

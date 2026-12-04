@@ -21,6 +21,7 @@ class StoreGalleryItemRequest extends FormRequest
                 'title' => ['nullable', 'string', 'max:150'],
                 'caption' => ['nullable', 'string', 'max:255'],
             ]),
+            'event_id' => ['nullable', 'integer', 'exists:events,id'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:65535'],
             'is_visible' => ['sometimes', 'boolean'],
         ];

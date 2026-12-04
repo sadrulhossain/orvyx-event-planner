@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
+use App\Models\Enquiry;
 use App\Models\Event;
 use App\Models\GalleryItem;
 use App\Models\Registration;
@@ -20,6 +21,7 @@ class DashboardController extends Controller
     private const COUNTED = [
         'events' => Event::class,
         'registrations' => Registration::class,
+        'enquiries' => Enquiry::class,
         'services' => Service::class,
         'testimonials' => Testimonial::class,
         'team' => TeamMember::class,
