@@ -14,7 +14,7 @@ import type { MenuItem } from '../types'
 const navLink = 'flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-sidebar-text transition-colors hover:bg-white/30 dark:hover:bg-white/10'
 const navActive = '!bg-primary-600 !text-white shadow-md'
 
-const GROUP_ICONS: Record<string, string> = { content: 'layers', access: 'shield', blog: 'file-text' }
+const GROUP_ICONS: Record<string, string> = { content: 'layers', access: 'shield' }
 
 function findGroup(items: MenuItem[], id: number): MenuItem | undefined {
   for (const item of items) {

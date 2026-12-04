@@ -11,14 +11,10 @@ export const REVALIDATE = 3600
 const TAGS: Record<string, string> = {
   settings: 'settings',
   sections: 'sections',
-  faqs: 'faqs',
-  pricing: 'pricings',
   services: 'services',
   testimonials: 'testimonials',
   team: 'team_members',
   gallery: 'gallery_items',
-  categories: 'categories',
-  posts: 'posts',
 }
 
 export function tagFor(url: string): string[] {
@@ -98,24 +94,6 @@ export interface GalleryItem {
   image: Media | null
 }
 
-export interface Pricing {
-  id: number
-  service_id: number
-  service?: { id: number; title: string }
-  name: string
-  price: string
-  unit: string | null
-  description: string | null
-  features: string | null
-  is_featured: boolean
-}
-
-export interface Faq {
-  id: number
-  question: string
-  answer: string
-}
-
 type Listing<T> = { data: T[] }
 
 export async function getSettings(locale: string): Promise<Settings> {
@@ -127,74 +105,6 @@ export async function getSections(locale: string): Promise<Section[]> {
   const rows = ((await apiFor(locale).request('GET', '/v1/public/sections')) as Listing<Section>).data
 
   return rows.filter((section) => section.is_visible)
-}
-
-export interface Category {
-  id: number
-  name: string
-  slug: string
-}
-
-export interface Post {
-  id: number
-  title: string
-  slug: string
-  excerpt: string | null
-  /** Sanitised HTML (the API's HtmlSanitizer), safe to render as is. */
-  body: string | null
-  image: Media | null
-  category: Category | null
-  seo_title: string | null
-  seo_description: string | null
-  published_at: string | null
-  updated_at: string
-}
-
-export interface PostPage {
-  posts: Post[]
-  page: number
-  lastPage: number
-}
-
-/** One page of published posts (12 per page), optionally of one category. */
-export async function getPosts(locale: string, { page = 1, category }: { page?: number; category?: string } = {}): Promise<PostPage> {
-  const body = (await apiFor(locale).request('GET', '/v1/public/posts', { query: { page, category } })) as {
-    data: Post[]
-    meta?: { current_page: number; last_page: number }
-  }
-
-  return { posts: body.data, page: body.meta?.current_page ?? 1, lastPage: body.meta?.last_page ?? 1 }
-}
-
-/** One published post by slug; null when it is a draft, scheduled or gone. */
-export async function getPost(locale: string, slug: string): Promise<Post | null> {
-  try {
-    return ((await apiFor(locale).request('GET', `/v1/public/posts/${encodeURIComponent(slug)}`)) as { data: Post }).data
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null
-    throw error
-  }
-}
-
-export async function getCategories(locale: string): Promise<Category[]> {
-  return ((await apiFor(locale).request('GET', '/v1/public/categories')) as Listing<Category>).data
-}
-
-/** One visible service; null when it is hidden or gone (the API answers 404). */
-export async function getService(locale: string, id: string): Promise<Service | null> {
-  try {
-    return ((await apiFor(locale).request('GET', `/v1/public/services/${encodeURIComponent(id)}`)) as { data: Service }).data
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null
-    throw error
-  }
-}
-
-/** Visible prices of visible services, in service order; optionally those of one service. */
-export async function getPricing(locale: string, serviceId?: number | string): Promise<Pricing[]> {
-  const query = serviceId === undefined ? '' : `?service_id=${encodeURIComponent(String(serviceId))}`
-
-  return ((await apiFor(locale).request('GET', `/v1/public/pricing${query}`)) as Listing<Pricing>).data
 }
 
 export async function getList<T>(locale: string, resource: 'services' | 'testimonials' | 'team' | 'gallery' | 'faqs'): Promise<T[]> {

@@ -1,7 +1,7 @@
-# gd-business-site-boilerplate
+# orvyx-event-planner
 
 A small-business website you can run on one VPS: a public portal (Next.js) in two languages, an admin app (React) to edit everything,
-and a Laravel API behind both. Content: hero, about us, sections, services, pricing (per service, hidden until switched on), team, testimonials, gallery, FAQ, blog, contact inbox, settings (logo, favicon, currency, social links), users and roles.
+and a Laravel API behind both. Content: hero, about us, sections, services, team, testimonials, gallery, contact inbox, settings (logo, favicon, currency, social links), users and roles.
 
 | Part | Where | Stack |
 |------|-------|-------|
@@ -27,10 +27,10 @@ Then open (the `.localhost` names resolve to your machine in modern browsers; no
 
 | URL | What |
 |-----|------|
-| http://gdsite.localhost:28080 | Portal (`/bn` for the second language when enabled) |
-| http://admin.gdsite.localhost:28080 | Admin (sign in with the superadmin below) |
-| http://api.gdsite.localhost:28080/docs/api | API reference (Scramble, dev only) |
-| http://localhost:28026 | Mailpit, catches the contact-form mail |
+| http://orvyx-events.localhost:37080 | Portal (`/bn` for the second language when enabled) |
+| http://admin.orvyx-events.localhost:37080 | Admin (sign in with the superadmin below) |
+| http://api.orvyx-events.localhost:37080/docs/api | API reference (Scramble, dev only) |
+| http://localhost:37026 | Mailpit, catches the contact-form mail |
 
 First run only: set `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` and `OAUTH_ADMIN_REDIRECT_URI` in `api/.env` (copy `api/.env.example`), then
 `docker compose exec php php artisan migrate --seed`. Change every `change-me` in `.env`.

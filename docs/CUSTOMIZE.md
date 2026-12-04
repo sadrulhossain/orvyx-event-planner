@@ -1,6 +1,6 @@
 # Customize
 
-Everything here is a code change in your fork, then the README checks (Pest, Pint, Larastan, security gates). Content (texts, images, services, posts, hours, section visibility) is edited in the admin, not in code.
+Everything here is a code change in your fork, then the README checks (Pest, Pint, Larastan, security gates). Content (texts, images, services, hours, section visibility) is edited in the admin, not in code.
 
 ## Brand colours and fonts
 
@@ -23,7 +23,7 @@ Rules that keep the site accessible and consistent:
 - Tailwind only sees literal class names. Write `'bg-brand-700'`, do not build class names from pieces.
 - Logo and favicon: upload them in the admin under Access > Settings > General. The favicon may be an .ico, PNG, JPEG or WebP. They show in the portal header, footer and tab icon and in the admin sidebar and tab. Until you upload them, the built-in mark (`components/SiteLogo.tsx`, `web/portal/public/icon.svg`) is used. The site name, tagline, address, phone, email and opening hours are Settings in the admin.
 - Landing page: the hero (title, description, banner) is under Content > Hero; About us (title, text, image) is under Content > About us; the other sections are under Content > Sections. Pricing is a section that starts hidden: add prices per service under Content > Pricing, then switch the Pricing section on in Content > Sections. It then appears in the Explore menu, as a "See our pricing" block on the landing page, on /pricing, and on each service page. The currency code and symbol are in Settings > General.
-- Sample content: `php artisan db:seed --class="DatabaseSeedersSiteSiteDataSeeder"` fills settings, sections, services, testimonials, team, FAQs and blog posts with demo text (or run one `Site*Seeder` alone). They are not part of `DatabaseSeeder`; re-running updates the same rows.
+- Sample content: `php artisan db:seed --class="DatabaseSeedersSiteSiteDataSeeder"` fills settings, sections, services, testimonials, team with demo text (or run one `Site*Seeder` alone). They are not part of `DatabaseSeeder`; re-running updates the same rows.
 - Fonts: the portal uses the system sans-serif stack for headings (no font download). To use a web font, self-host it and update `--font-display`; the CSP allows `font-src 'self' data:` only.
 
 ## A second language
@@ -42,7 +42,7 @@ To run with one language only, set `LOCALE_SUPPORTED=en`; the switcher and the `
 
 ## Add a module (a new managed content type)
 
-Follow [PATTERNS.md](PATTERNS.md) literally; it is the contract. The shortest path is to copy a close relative (Services for a list with an image, FAQs for a plain list, Settings for a single row):
+Follow [PATTERNS.md](PATTERNS.md) literally; it is the contract. The shortest path is to copy a close relative (Services for a list with an image, Testimonials for a plain list, Settings for a single row):
 
 1. API, in the order of "New module checklist": migration and model, policy, FormRequests, Resource, controller, routes inside the `auth:api` group, `<Module>ModuleSeeder` (permissions `<module>.view|create|update|delete`, a menu row, role grants) added to `DatabaseSeeder`, tests.
 2. `php artisan security:routes` must still pass: every new route needs a `can:` middleware or a policy/Gate call.

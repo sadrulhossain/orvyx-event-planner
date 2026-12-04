@@ -1,7 +1,7 @@
 import type { CrudConfig } from './components/CrudPage'
 import { ToggleCell } from './components/ToggleCell'
 
-/** "faqs.view" -> row "faqs", column "view". */
+/** "services.view" -> row "services", column "view". */
 export function permissionOption(name: string) {
   const [group = name, ...action] = name.split('.')
 
@@ -22,51 +22,6 @@ const yesNo = (value: unknown) => (value ? 'Yes' : 'No')
  * Sidebar entries come from the API (/me/menus), so a module also needs its menu row seeded.
  */
 export const modules: CrudConfig[] = [
-  {
-    key: 'faqs',
-    path: '/faqs',
-    title: 'FAQs',
-    noun: 'FAQ',
-    endpoint: '/v1/faqs',
-    rowLabel: (r) => String(r.question),
-    columns: [
-      { key: 'question', header: 'Question' },
-      { key: 'sort_order', header: 'Order' },
-      { key: 'is_visible', header: 'Visible', render: (r) => yesNo(r.is_visible) },
-    ],
-    fields: [
-      { name: 'question', label: 'Question', bilingual: true, required: true },
-      { name: 'answer', label: 'Answer', type: 'textarea', bilingual: true, required: true },
-      { name: 'sort_order', label: 'Order', type: 'number', initial: 0 },
-      { name: 'is_visible', label: 'Visible', type: 'checkbox', initial: true },
-    ],
-  },
-  {
-    key: 'pricing',
-    path: '/pricing',
-    title: 'Pricing',
-    noun: 'Price',
-    endpoint: '/v1/pricing',
-    rowLabel: (r) => `${String((r.service as { title?: string } | null)?.title ?? '')} - ${String(r.name)}`,
-    columns: [
-      { key: 'service', header: 'Service', render: (r) => String((r.service as { title?: string } | null)?.title ?? '') },
-      { key: 'name', header: 'Plan' },
-      { key: 'price', header: 'Price' },
-      { key: 'is_featured', header: 'Featured', render: (r) => yesNo(r.is_featured) },
-      { key: 'is_visible', header: 'Visible', render: (r) => yesNo(r.is_visible) },
-    ],
-    fields: [
-      { name: 'service_id', label: 'Service', type: 'select', required: true, optionsFrom: { endpoint: '/v1/services', map: (s: { id: number; title: string }) => ({ value: s.id, label: s.title }) } },
-      { name: 'name', label: 'Plan name', bilingual: true, required: true },
-      { name: 'price', label: 'Price', type: 'number', required: true, hint: 'The amount only. The currency is set in Settings.' },
-      { name: 'unit', label: 'Per', bilingual: true, hint: 'For example per project or per month.' },
-      { name: 'description', label: 'Short description', type: 'textarea', bilingual: true },
-      { name: 'features', label: 'Features', type: 'textarea', bilingual: true, hint: 'One feature per line.' },
-      { name: 'is_featured', label: 'Highlight this plan', type: 'checkbox', initial: false },
-      { name: 'sort_order', label: 'Order', type: 'number', initial: 0 },
-      { name: 'is_visible', label: 'Visible', type: 'checkbox', initial: true },
-    ],
-  },
   {
     key: 'services',
     image: true,
@@ -154,51 +109,6 @@ export const modules: CrudConfig[] = [
     ],
   },
   {
-    // Draft/published is the API's `status`; leave "Publish at" empty to publish immediately.
-    key: 'posts',
-    path: '/posts',
-    title: 'Posts',
-    noun: 'Post',
-    endpoint: '/v1/posts',
-    image: true,
-    rowLabel: (r) => String(r.title),
-    columns: [
-      { key: 'image', header: 'Cover', render: thumb },
-      { key: 'title', header: 'Title' },
-      { key: 'category', header: 'Category', render: (r) => String((r.category as { name?: string } | null)?.name ?? '') },
-      { key: 'status', header: 'Status' },
-    ],
-    fields: [
-      { name: 'title', label: 'Title', bilingual: true, required: true },
-      { name: 'slug', label: 'Slug', required: true, hint: 'Lowercase letters, numbers and dashes. Used in the post URL.' },
-      { name: 'category_id', label: 'Category', type: 'select', optionsFrom: { endpoint: '/v1/categories', map: (c: { id: number; name: string }) => ({ value: c.id, label: c.name }) } },
-      { name: 'status', label: 'Status', type: 'select', initial: 'draft', options: [{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }] },
-      { name: 'published_at', label: 'Publish at', type: 'datetime', hint: 'Pick a date and time. Empty publishes immediately.' },
-      { name: 'excerpt', label: 'Excerpt', type: 'textarea', bilingual: true },
-      { name: 'body', label: 'Body', type: 'richtext', bilingual: true },
-      { name: 'seo_title', label: 'SEO title', bilingual: true, hint: 'Up to 70 characters. Falls back to the title.' },
-      { name: 'seo_description', label: 'SEO description', type: 'textarea', bilingual: true, hint: 'Up to 320 characters; about 155 shows fully in search results.' },
-    ],
-  },
-  {
-    key: 'categories',
-    path: '/categories',
-    title: 'Categories',
-    noun: 'Category',
-    endpoint: '/v1/categories',
-    rowLabel: (r) => String(r.name),
-    columns: [
-      { key: 'name', header: 'Name' },
-      { key: 'slug', header: 'Slug' },
-      { key: 'sort_order', header: 'Order' },
-    ],
-    fields: [
-      { name: 'name', label: 'Name', bilingual: true, required: true },
-      { name: 'slug', label: 'Slug', required: true, hint: 'Lowercase letters, numbers and dashes.' },
-      { name: 'sort_order', label: 'Order', type: 'number', initial: 0 },
-    ],
-  },
-  {
     // Seeded and edit-only: the portal renders sections by key.
     key: 'sections',
     // Each section can carry an image (About shows it beside the text); the hero banner has its own Hero screen.
@@ -248,7 +158,7 @@ export const modules: CrudConfig[] = [
     ],
   },
   {
-    // The matrix: one row per module, one column per action, built from /v1/permissions ("faqs.view" -> row faqs, column view).
+    // The matrix: one row per module, one column per action, built from /v1/permissions ("services.view" -> row services, column view).
     key: 'roles',
     path: '/roles',
     title: 'Roles',

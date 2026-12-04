@@ -17,7 +17,7 @@ it('returns json 401 even without an Accept header', function () {
 });
 
 it('returns the user with roles and permissions', function () {
-    $user = actingAsRole('editor', ['posts.view', 'posts.edit']);
+    $user = actingAsRole('editor', ['services.view', 'services.edit']);
 
     $this->getJson('/api/v1/me')
         ->assertOk()
@@ -27,17 +27,17 @@ it('returns the user with roles and permissions', function () {
             'email' => $user->email,
             'is_superadmin' => false,
             'roles' => ['editor'],
-            'permissions' => ['posts.edit', 'posts.view'],
+            'permissions' => ['services.edit', 'services.view'],
         ]]);
 });
 
 it('gives the superadmin every permission name', function () {
-    Permission::findOrCreate('posts.view', 'api');
+    Permission::findOrCreate('services.view', 'api');
     Permission::findOrCreate('users.view', 'api');
     actingAsRole(config('access.superadmin_role'));
 
     $this->getJson('/api/v1/me')
         ->assertOk()
         ->assertJsonPath('data.is_superadmin', true)
-        ->assertJsonPath('data.permissions', ['posts.view', 'users.view']);
+        ->assertJsonPath('data.permissions', ['services.view', 'users.view']);
 });

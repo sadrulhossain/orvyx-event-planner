@@ -5,7 +5,7 @@ namespace App\Services;
 use HTMLPurifier;
 use HTMLPurifier_Config;
 
-/** Server-side allowlist sanitiser for rich text (blog bodies). Never trust the editor's output. */
+/** Server-side allowlist sanitiser for rich text (rich text bodies). Never trust the editor's output. */
 class HtmlSanitizer
 {
     private const ALLOWED = 'p,br,hr,strong,b,em,i,u,s,code,pre,blockquote,h2,h3,h4,ul,ol,li,'

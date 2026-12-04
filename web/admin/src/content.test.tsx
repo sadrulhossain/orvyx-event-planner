@@ -7,8 +7,8 @@ import { checkImage, runPool, uploadFile, type UploadDeps } from './lib/upload'
 const byKey = (key: string) => modules.find((m) => m.key === key)!
 
 describe('content module configs', () => {
-  it('registers services, faqs, testimonials, team and gallery on /v1 endpoints', () => {
-    for (const key of ['services', 'faqs', 'testimonials', 'team', 'gallery']) {
+  it('registers services, testimonials, team and gallery on /v1 endpoints', () => {
+    for (const key of ['services', 'testimonials', 'team', 'gallery']) {
       const m = byKey(key)
       expect(m.endpoint).toBe(`/v1/${key}`)
       expect(m.path).toBe(`/${key}`)
@@ -20,7 +20,6 @@ describe('content module configs', () => {
       expect(byKey(key).image, key).toBe(true)
       expect(byKey(key).columns.some((c) => c.key === 'image'), key).toBe(true)
     }
-    expect(byKey('faqs').image).toBeUndefined()
   })
 
   it('image is never a form field (it has its own endpoint)', () => {
@@ -28,7 +27,7 @@ describe('content module configs', () => {
   })
 
   it('bilingual text fields exist where the API has _2nd columns', () => {
-    expect(byKey('faqs').fields.filter((f) => f.bilingual).map((f) => f.name)).toEqual(['question', 'answer'])
+    expect(byKey('services').fields.filter((f) => f.bilingual).map((f) => f.name)).toEqual(['title', 'description'])
     expect(byKey('gallery').fields.filter((f) => f.bilingual).map((f) => f.name)).toEqual(['title', 'caption'])
   })
 })

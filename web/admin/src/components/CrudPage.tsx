@@ -39,11 +39,11 @@ export interface CrudConfig {
   key: string
   path: string
   title: string
-  /** Collection endpoint, e.g. `/v1/faqs`; rows live at `${endpoint}/${id}`. */
+  /** Collection endpoint, e.g. `/v1/services`; rows live at `${endpoint}/${id}`. */
   endpoint: string
   columns: Column<Row>[]
   fields: CrudField[]
-  /** Singular noun for dialogs: "FAQ". */
+  /** Singular noun for dialogs: "Service". */
   noun: string
   /** Text identifying a row in the delete confirmation. */
   rowLabel?: (row: Row) => string

@@ -6,7 +6,7 @@
     },
     "servers": [
         {
-            "url": "http://api.gdsite.localhost:28080/api"
+            "url": "http://api.orvyx-events.localhost:37080/api"
         }
     ],
     "paths": {

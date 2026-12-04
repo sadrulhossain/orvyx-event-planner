@@ -27,12 +27,13 @@ const semantic = [
 ] as const
 
 // Typed against the generated API schema: renaming a field in the API breaks this at build time.
-const faq: components['schemas']['FaqResource'] = {
+const service: components['schemas']['ServiceResource'] = {
   id: 1,
-  question: 'How do I get in touch?',
-  question_2nd: null,
-  answer: 'Use the contact form and we will reply within one working day.',
-  answer_2nd: null,
+  title: 'Wedding planning',
+  title_2nd: null,
+  description: 'Venue, catering, decor and a day-of coordinator, handled end to end.',
+  description_2nd: null,
+  image: '',
   sort_order: 10,
   is_visible: true,
   updated_at: '2026-11-12T00:00:00Z',
@@ -96,8 +97,8 @@ export default function ShowcasePage() {
       <section className="space-y-3">
         <h2 className="font-display text-2xl">Typed API data</h2>
         <article className="rounded-lg border border-line bg-surface p-6">
-          <h3 className="font-display text-xl">{faq.question}</h3>
-          <p className="mt-2 text-ink-muted">{faq.answer}</p>
+          <h3 className="font-display text-xl">{service.title}</h3>
+          <p className="mt-2 text-ink-muted">{service.description}</p>
         </article>
       </section>
     </main>

@@ -68,5 +68,8 @@ route guard re-runs the authorize redirect, which the API's session cookie compl
 (`refreshTokens`), and the api-client retries a 401 once via `onUnauthorized`; a refused refresh clears the session, which sends the guard back to sign-in.
 Sign-out: `POST /v1/logout` revokes the access and refresh tokens, then the browser goes to `GET /logout` on the API (ends the session) and
 returns to `/signed-out`. Modules are config (`web/admin/src/modules.ts` -> `CrudPage`). Gaps: the sidebar has no icons; menu rows whose screen is
-not built yet (posts, messages, settings) land on the 404 page. Browser tests run in the `e2e` compose service (official Playwright image,
+not built yet (messages, settings) land on the 404 page. Browser tests run in the `e2e` compose service (official Playwright image,
 profile `e2e`), not in the node container: Alpine's Chromium would not install reliably here.
+
+## 012 - Base commit
+This product starts from base commit 3eade4d9a84283c96255ab7d7fc31b15d5c7f644 (phase EV0). No version pinning beyond docs/VERSIONS.md.
