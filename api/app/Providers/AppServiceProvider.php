@@ -2,13 +2,18 @@
 
 namespace App\Providers;
 
+use App\Models\Event;
+use App\Models\EventSession;
+use App\Models\EventType;
 use App\Models\GalleryItem;
 use App\Models\OAuthClient;
 use App\Models\Section;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Models\Speaker;
 use App\Models\TeamMember;
 use App\Models\Testimonial;
+use App\Models\TicketType;
 use App\Models\User;
 use App\Observers\ContentObserver;
 use App\Policies\RolePolicy;
@@ -43,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Public content changes -> queued signed webhook so the portal revalidates its cache.
         foreach ([
-            GalleryItem::class, Section::class,
+            Event::class, EventSession::class, EventType::class, GalleryItem::class, Section::class, Speaker::class, TicketType::class,
             Service::class, Setting::class, TeamMember::class, Testimonial::class,
         ] as $model) {
             $model::observe(ContentObserver::class);
@@ -51,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(config('contact.per_minute'))->by($request->ip()));
+        RateLimiter::for('registration', fn (Request $request) => Limit::perMinute(config('events.per_minute'))->by($request->ip()));
 
         Gate::policy(Role::class, RolePolicy::class);
 

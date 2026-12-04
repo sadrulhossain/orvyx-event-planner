@@ -1,7 +1,7 @@
 <?php
 
-use AppModelsContactMessage;
-use AppModelsService;
+use App\Models\ContactMessage;
+use App\Models\Service;
 use App\Models\User;
 use Database\Seeders\DashboardModuleSeeder;
 use Illuminate\Support\Facades\Auth;

@@ -73,3 +73,9 @@ profile `e2e`), not in the node container: Alpine's Chromium would not install r
 
 ## 012 - Base commit
 This product starts from base commit 3eade4d9a84283c96255ab7d7fc31b15d5c7f644 (phase EV0). No version pinning beyond docs/VERSIONS.md.
+
+## 013 - Events API: seats, speakers per event, no payments
+Seats are counted from registrations, not stored, so they can never drift: pending and confirmed hold seats, cancelled frees them. The event row is locked
+during booking so two visitors cannot take the last seat. Speakers belong to one event (a conference's own 6 speakers) rather than a shared pool, which keeps the
+admin form on one page. Sessions are the model `EventSession` (a bare `Session` clashes with the framework). Prices are BDT decimals; 0 means free and is confirmed at once.
+Paid tickets stay pending and are confirmed by hand (no payment gateway). The waiting list is phase EV4: until then a full event answers 422 on `quantity`.

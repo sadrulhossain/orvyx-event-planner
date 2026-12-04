@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             HeroModuleSeeder::class,
             AboutModuleSeeder::class,
             ServicesModuleSeeder::class,
+            EventsModuleSeeder::class,
             TestimonialsModuleSeeder::class,
             TeamModuleSeeder::class,
             GalleryModuleSeeder::class,

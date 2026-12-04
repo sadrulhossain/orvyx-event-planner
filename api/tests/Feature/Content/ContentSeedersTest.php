@@ -32,7 +32,7 @@ it('never overwrites admin edits when seeded again', function () {
 
     $this->seed([SectionsModuleSeeder::class, SettingsModuleSeeder::class]);
 
-    expect(Section::count())->toBe(9)
+    expect(Section::count())->toBe(7)
         ->and(Section::where('key', 'hero')->first()->title)->toBe('Edited')
         ->and(Section::where('key', 'hero')->first()->is_visible)->toBeFalse()
         ->and(Setting::current()->site_name)->toBe('Acme');
