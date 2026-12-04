@@ -133,3 +133,13 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
   `registrations` (view and update only). Lists take an `event_id` filter; registrations take `status`, `ticket_type_id` and `q`. Events, ticket types and event types that are in use refuse deletion (422).
 - Public content models (events, types, speakers, sessions, ticket types) are observed for the portal revalidate webhook; `Registration` is private and is not.
 - Demo data: `Database\Seeders\Site\SiteEventsSeeder` (part of `SiteDataSeeder`), idempotent.
+
+## Events admin (phase EV2)
+- Events and event types are modules in `web/admin/src/eventsConfig.ts` (listed by `modules.ts`). An event has `newPath` / `editPath`, so Edit and New open the page
+  `pages/EventEditor.tsx` instead of a dialog: the details form (`CrudForm`, exported from `CrudPage`) and then three embedded `CrudPage`s from `eventChildren(eventId)`
+  (ticket types, speakers, sessions). A child config sets `scope: { name: 'event_id', value }`: lists are filtered by it and new rows get it. `embedded` swaps the page title for a section heading.
+- Custom pages: `Registrations.tsx` (filters event, status and search; the event filter lives in the URL as `?event_id=`; confirm and cancel per row; CSV export), `CheckIn.tsx`
+  (pick the event, type a reference code or phone, check in or undo; pending payments are confirmed and checked in together).
+- Staff reach check-in with `registrations.update`; CSV export needs `registrations.export` (admin only). `GET /v1/registrations/export` takes the same filters as the list and
+  streams a UTF-8 CSV; cells that start with `=`, `+`, `-`, `@`, tab or CR are prefixed with `'`. The browser cannot send the bearer token on a plain link, so `lib/download.ts` fetches the file and saves the blob.
+- Seats: admin events carry `seats_taken` and `seats_left`, ticket types carry `seats_left`. The registrations list takes `checked_in=1|0` for the door counts.

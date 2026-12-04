@@ -125,6 +125,8 @@ it('lists, filters, confirms, cancels and checks in registrations', function () 
     $this->patchJson("/api/v1/registrations/{$registration->id}", ['status' => 'confirmed'])->assertOk()->assertJsonPath('data.status', 'confirmed');
     $this->patchJson("/api/v1/registrations/{$registration->id}", ['checked_in' => true])->assertOk();
     expect($registration->refresh()->checked_in_at)->not->toBeNull();
+    $this->getJson('/api/v1/registrations?checked_in=1')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1);
+    $this->getJson('/api/v1/registrations?checked_in=0')->assertOk()->assertJsonCount(1, 'data');
     $this->patchJson("/api/v1/registrations/{$registration->id}", ['checked_in' => false])->assertOk()->assertJsonPath('data.checked_in_at', null);
     $this->patchJson("/api/v1/registrations/{$registration->id}", ['status' => 'bogus'])->assertUnprocessable();
     $this->deleteJson("/api/v1/registrations/{$registration->id}")->assertStatus(405);
@@ -147,4 +149,35 @@ it('cannot delete an event type that has events', function () {
     $this->deleteJson("/api/v1/event-types/{$event->event_type_id}")->assertUnprocessable();
     $this->postJson('/api/v1/event-types', ['name' => 'Gala', 'slug' => 'gala'])->assertCreated()->assertJsonPath('data.slug', 'gala');
     $this->postJson('/api/v1/event-types', ['name' => 'Gala', 'slug' => 'gala'])->assertUnprocessable();
+});
+
+it('exports registrations as CSV for users with the export permission, quoting formula cells', function () {
+    $event = makeEvent(['slug' => 'csv', 'title' => 'CSV Event']);
+    Registration::create(['event_id' => $event->id, 'ticket_type_id' => ticketOf($event)->id, 'reference_code' => 'EV-FFFFFFFF', 'name' => '=HYPERLINK("http://evil.test")', 'phone' => '01700000000', 'email' => 'a@example.test', 'quantity' => 2, 'status' => 'confirmed']);
+    Registration::create(['event_id' => $event->id, 'ticket_type_id' => ticketOf($event)->id, 'reference_code' => 'EV-GGGGGGGG', 'name' => 'Cancelled Person', 'phone' => '01700000001', 'email' => 'b@example.test', 'status' => 'cancelled']);
+
+    $this->getJson('/api/v1/registrations/export')->assertUnauthorized();
+    actingAsRole('staff', ['registrations.view', 'registrations.update']);
+    $this->get('/api/v1/registrations/export')->assertForbidden();
+
+    actingAsRole('exporter', ['registrations.export']);
+    $response = $this->get('/api/v1/registrations/export?status=confirmed')->assertOk();
+    $csv = $response->streamedContent();
+
+    expect($response->headers->get('content-type'))->toContain('text/csv')
+        ->and($csv)->toContain('Reference,Event,Ticket,Name')
+        ->and($csv)->toContain('EV-FFFFFFFF')
+        ->and($csv)->toContain("'=HYPERLINK")
+        ->and($csv)->not->toContain('EV-GGGGGGGG');
+});
+
+it('shows seats taken and left on admin events and ticket types', function () {
+    $event = makeEvent(['slug' => 'seats-admin', 'capacity' => 10], ['quantity' => 6]);
+    Registration::create(['event_id' => $event->id, 'ticket_type_id' => ticketOf($event)->id, 'reference_code' => 'EV-HHHHHHHH', 'name' => 'A', 'phone' => '01700000000', 'email' => 'a@example.test', 'quantity' => 4, 'status' => 'pending']);
+    Registration::create(['event_id' => $event->id, 'ticket_type_id' => ticketOf($event)->id, 'reference_code' => 'EV-JJJJJJJJ', 'name' => 'B', 'phone' => '01700000001', 'email' => 'b@example.test', 'quantity' => 3, 'status' => 'cancelled']);
+    actingAsRole('viewer', ['events.view', 'ticket_types.view']);
+
+    $this->getJson('/api/v1/events')->assertOk()->assertJsonPath('data.0.seats_taken', 4)->assertJsonPath('data.0.seats_left', 6);
+    $this->getJson("/api/v1/events/{$event->id}")->assertOk()->assertJsonPath('data.seats_taken', 4);
+    $this->getJson("/api/v1/ticket-types?event_id={$event->id}")->assertOk()->assertJsonPath('data.0.seats_left', 2);
 });

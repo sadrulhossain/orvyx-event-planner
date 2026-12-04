@@ -1,5 +1,6 @@
 import type { CrudConfig } from './components/CrudPage'
 import { ToggleCell } from './components/ToggleCell'
+import { eventModules } from './eventsConfig'
 
 /** "services.view" -> row "services", column "view". */
 export function permissionOption(name: string) {
@@ -22,6 +23,7 @@ const yesNo = (value: unknown) => (value ? 'Yes' : 'No')
  * Sidebar entries come from the API (/me/menus), so a module also needs its menu row seeded.
  */
 export const modules: CrudConfig[] = [
+  ...eventModules,
   {
     key: 'services',
     image: true,

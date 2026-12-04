@@ -7,6 +7,7 @@ use App\Http\Requests\Api\V1\StoreEventRequest;
 use App\Http\Requests\Api\V1\UpdateEventRequest;
 use App\Http\Resources\Api\V1\EventResource;
 use App\Models\Event;
+use App\Models\Registration;
 use App\Services\MediaService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -25,7 +26,7 @@ class EventController extends Controller
     {
         Gate::authorize('viewAny', Event::class);
 
-        $query = Event::query()->with('type');
+        $query = Event::query()->with('type')->withSum(['registrations as seats_taken' => fn ($q) => $q->whereIn('status', Registration::ACTIVE)], 'quantity');
 
         if ($request->filled('event_type_id')) {
             $query->where('event_type_id', $request->query('event_type_id'));

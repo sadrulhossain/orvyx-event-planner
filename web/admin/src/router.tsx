@@ -7,10 +7,13 @@ import { AppShell } from './layout/AppShell'
 import { messages } from './messagesConfig'
 import { modules } from './modules'
 import { Callback, SignedOut } from './pages/auth'
+import { CheckInPage } from './pages/CheckIn'
 import { Dashboard } from './pages/Dashboard'
+import { EventEditor } from './pages/EventEditor'
 import { NotFound } from './pages/errors'
 import { MessagesPage } from './pages/Messages'
 import { ProfilePage } from './pages/Profile'
+import { RegistrationsPage } from './pages/Registrations'
 import { SettingsPage } from './pages/Settings'
 import { about, hero, settings } from './settingsConfig'
 import { Showcase } from './showcase'
@@ -50,6 +53,10 @@ export const router = createBrowserRouter([
           </RequirePermission>
         ),
       },
+      // Event editor, registrations and check-in are custom pages; plain lists come from modules.ts.
+      { path: 'events/:id', element: <RequirePermission permission="events.view"><EventEditor /></RequirePermission> },
+      { path: 'registrations', element: <RequirePermission permission="registrations.view"><RegistrationsPage /></RequirePermission> },
+      { path: 'check-in', element: <RequirePermission permission="registrations.update"><CheckInPage /></RequirePermission> },
       ...modules.map((config) => {
         const Page = pages[config.key] ?? CrudPage
 
