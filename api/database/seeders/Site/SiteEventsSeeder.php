@@ -22,6 +22,7 @@ class SiteEventsSeeder extends Seeder
         'corporate-annual-dinner' => ['corporate', 'Corporate Annual Dinner', 'কর্পোরেট বার্ষিক নৈশভোজ', 14, 4, 'Padma Ballroom, Motijheel', 'পদ্মা বলরুম, মতিঝিল', 80, 'An evening of awards, music and dinner for partner companies.'],
         'rafi-birthday-bash' => ['birthday', 'Rafi\'s 30th Birthday Bash', 'রফির ৩০তম জন্মদিনের উৎসব', 9, 5, 'Rooftop Lounge, Dhanmondi', 'রুফটপ লাউঞ্জ, ধানমন্ডি', 40, 'A private celebration with live music and a barbecue dinner.'],
         'chattogram-startup-pitch-day' => ['conference', 'Chattogram Startup Pitch Day', 'চট্টগ্রাম স্টার্টআপ পিচ ডে', 60, 7, 'Port City Innovation Hub', 'পোর্ট সিটি ইনোভেশন হাব', 60, 'Twelve early-stage founders pitch to a panel of investors.'],
+        'old-dhaka-food-festival' => ['corporate', 'Old Dhaka Food Festival', 'পুরান ঢাকা খাদ্য উৎসব', 0, 10, 'Ahsan Manzil Lawn, Old Dhaka', 'আহসান মঞ্জিল লন, পুরান ঢাকা', 90, 'A day of street food, cooking demos and live folk music. Running today.'],
         'spring-music-night' => ['corporate', 'Spring Music Night', 'বসন্ত সংগীত সন্ধ্যা', -40, 4, 'Bangabandhu Cultural Centre, Dhaka', 'বঙ্গবন্ধু সাংস্কৃতিক কেন্দ্র, ঢাকা', 150, 'Folk and fusion bands on one stage.'],
         'charity-gala-night' => ['corporate', 'Charity Gala Night', 'দাতব্য গালা নাইট', -75, 4, 'Riverside Resort, Narayanganj', 'রিভারসাইড রিসোর্ট, নারায়ণগঞ্জ', 100, 'A fundraising dinner for rural school libraries.'],
     ];
@@ -74,7 +75,8 @@ class SiteEventsSeeder extends Seeder
                 $this->addProgramme($event, $start);
             }
 
-            $this->addRegistrations($event, $days < 0);
+            // Events that have started (past ones and the one running today) get some check-in marks.
+            $this->addRegistrations($event, $days <= 0);
         }
     }
 

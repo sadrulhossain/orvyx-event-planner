@@ -32,6 +32,8 @@ class EventResource extends JsonResource
             'venue_address_2nd' => $this->venue_address_2nd,
             'venue_map_url' => $this->venue_map_url,
             'capacity' => $this->capacity,
+            'seats_taken' => (int) ($this->seats_taken ?? $this->seatsTaken()),
+            'seats_left' => max(0, $this->capacity - (int) ($this->seats_taken ?? $this->seatsTaken())),
             'image' => app(MediaService::class)->describe($this->image),
             'status' => $this->status,
             'updated_at' => $this->updated_at,

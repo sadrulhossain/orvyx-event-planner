@@ -79,3 +79,8 @@ Seats are counted from registrations, not stored, so they can never drift: pendi
 during booking so two visitors cannot take the last seat. Speakers belong to one event (a conference's own 6 speakers) rather than a shared pool, which keeps the
 admin form on one page. Sessions are the model `EventSession` (a bare `Session` clashes with the framework). Prices are BDT decimals; 0 means free and is confirmed at once.
 Paid tickets stay pending and are confirmed by hand (no payment gateway). The waiting list is phase EV4: until then a full event answers 422 on `quantity`.
+
+## 014 - Events admin: one editor page, CSV through the API
+An event's ticket types, speakers and sessions are edited on the event's own page (scoped `CrudPage` lists) rather than three separate menu entries, because they only make sense
+inside one event. The check-in screen reuses the registrations API (`q` search, `checked_in` filter) and adds no endpoint. The CSV export is a streamed API response, not built in the browser,
+so it stays complete beyond the 50 rows of one list page.

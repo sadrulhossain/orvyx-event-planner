@@ -614,6 +614,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/registrations/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export registrations (CSV)
+         * @description Every registration matching the same filters as the list, as a UTF-8 CSV download (reference, event, ticket, name,
+         *     phone, email, quantity, status, check-in time, registered at). Cells that start with a formula character are quoted as text.
+         */
+        get: operations["registration.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/registrations": {
         parameters: {
             query?: never;
@@ -623,7 +644,7 @@ export interface paths {
         };
         /**
          * List registrations
-         * @description Newest first, 50 per page. Filters: `event_id`, `ticket_type_id`, `status`, and `q` (name, phone, email or reference code).
+         * @description Newest first, 50 per page. Filters: `event_id`, `ticket_type_id`, `status`, `checked_in` (1 or 0), and `q` (name, phone, email or reference code).
          */
         get: operations["registrations.index"];
         put?: never;
@@ -1435,6 +1456,8 @@ export interface components {
             venue_address_2nd: string;
             venue_map_url: string;
             capacity: string;
+            seats_taken: number;
+            seats_left: unknown;
             image: string;
             status: string;
             updated_at: string;
@@ -3467,6 +3490,28 @@ export interface operations {
                 };
             };
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "registration.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            403: components["responses"]["AuthorizationException"];
         };
     };
     "registrations.index": {

@@ -125,6 +125,7 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('speakers/{speaker}/image', [SpeakerImageController::class, 'destroy']);
         Route::apiResource('sessions', EventSessionController::class)->parameters(['sessions' => 'event_session']);
         Route::apiResource('ticket-types', TicketTypeController::class)->parameters(['ticket-types' => 'ticket_type']);
+        Route::get('registrations/export', [RegistrationController::class, 'export'])->middleware('can:registrations.export');
         Route::apiResource('registrations', RegistrationController::class)->only(['index', 'show', 'update']);
 
         // Contact inbox (no create/delete)

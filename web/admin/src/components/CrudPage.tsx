@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { ApiError } from '@gd/api-client'
 import { api } from '../api'
 import { useAuth } from '../auth/store'
@@ -57,6 +58,13 @@ export interface CrudConfig {
   /** The rows have an image at `${endpoint}/${id}/image` (POST to replace, DELETE to remove); shown in the edit form. */
   image?: boolean
   reorder?: { endpoint: string; group?: (row: Row) => unknown }
+  /** Child list of a parent row: lists are filtered by `name=value` and new rows get that value (an event's speakers). */
+  scope?: { name: string; value: number }
+  /** Part of another page: a section heading instead of the page title. */
+  embedded?: boolean
+  /** Edit and New go to these pages instead of opening the dialog (events have their own editor). */
+  editPath?: (row: Row) => string
+  newPath?: string
 }
 
 /** Forms with rich text or many fields get a wider dialog. */
@@ -68,6 +76,7 @@ function formSize(fields: CrudField[]): 'md' | 'lg' | 'xl' {
 
 export function CrudPage({ config }: { config: CrudConfig }) {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const can = useAuth((s) => s.can)
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<Row | 'new' | null>(null)
@@ -77,11 +86,11 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const canUpdate = can(`${config.key}.update`)
   const canDelete = config.canDelete !== false && can(`${config.key}.delete`)
 
-  const listKey = ['crud', config.endpoint, page]
+  const listKey = ['crud', config.endpoint, page, config.scope?.value ?? null]
   const list = useQuery({
     queryKey: listKey,
     placeholderData: keepPreviousData,
-    queryFn: async () => (await api.request('GET', config.endpoint, { query: { page } })) as Listing<Row>,
+    queryFn: async () => (await api.request('GET', config.endpoint, { query: { page, ...(config.scope ? { [config.scope.name]: config.scope.value } : {}) } })) as Listing<Row>,
   })
 
   const move = useMutation({
@@ -118,7 +127,7 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   const actions = (row: Row): ReactNode => (
     <span className="inline-flex gap-2">
       {canUpdate && (
-        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => setEditing(row)} />
+        <IconButton variant="row" icon="pencil" label="Edit" onClick={() => (config.editPath ? navigate(config.editPath(row)) : setEditing(row))} />
       )}
       {canDelete && (
         <IconButton variant="row-danger" icon="trash" label="Delete" onClick={() => setDeleting(row)} />
@@ -129,9 +138,9 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   return (
     <section className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{config.title}</h1>
+        {config.embedded ? <h2 className="text-xl font-semibold">{config.title}</h2> : <h1 className="text-2xl font-semibold">{config.title}</h1>}
         {canCreate && (
-          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => setEditing('new')} />
+          <IconButton showText variant="primary" icon="plus" label={`New ${config.noun.toLowerCase()}`} onClick={() => (config.newPath ? navigate(config.newPath) : setEditing('new'))} />
         )}
       </header>
 
@@ -189,7 +198,8 @@ export function CrudPage({ config }: { config: CrudConfig }) {
   )
 }
 
-function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: () => void; onCancel: () => void }) {
+/** The create/edit form of a CrudConfig. `onDone` receives the saved row. */
+export function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: Row | null; onDone: (saved?: Row) => void; onCancel: () => void }) {
   const queryClient = useQueryClient()
   const [values, setValues] = useState<Record<string, unknown>>(() => ({ ...blank(config.fields), ...(row ?? {}) }))
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -199,10 +209,10 @@ function CrudForm({ config, row, onDone, onCancel }: { config: CrudConfig; row: 
     mutationFn: () =>
       row
         ? api.request('PATCH', `${config.endpoint}/${row.id}`, { body: payload(config.fields, values) })
-        : api.request('POST', config.endpoint, { body: payload(config.fields, values) }),
-    onSuccess: () => {
+        : api.request('POST', config.endpoint, { body: { ...payload(config.fields, values), ...(config.scope ? { [config.scope.name]: config.scope.value } : {}) } }),
+    onSuccess: (response) => {
       toast.success(`${config.noun} saved`)
-      onDone()
+      onDone((response as { data?: Row } | undefined)?.data)
     },
     onError: (error) => {
       setErrors(fieldErrors(error))

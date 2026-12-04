@@ -2491,10 +2491,50 @@
                 }
             }
         },
+        "/v1/registrations/export": {
+            "get": {
+                "operationId": "registration.export",
+                "description": "Every registration matching the same filters as the list, as a UTF-8 CSV download (reference, event, ticket, name,\nphone, email, quantity, status, check-in time, registered at). Cells that start with a formula character are quoted as text.",
+                "summary": "Export registrations (CSV)",
+                "tags": [
+                    "Registration"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/v1/registrations": {
             "get": {
                 "operationId": "registrations.index",
-                "description": "Newest first, 50 per page. Filters: `event_id`, `ticket_type_id`, `status`, and `q` (name, phone, email or reference code).",
+                "description": "Newest first, 50 per page. Filters: `event_id`, `ticket_type_id`, `status`, `checked_in` (1 or 0), and `q` (name, phone, email or reference code).",
                 "summary": "List registrations",
                 "tags": [
                     "Registration"
@@ -6143,6 +6183,10 @@
                     "capacity": {
                         "type": "string"
                     },
+                    "seats_taken": {
+                        "type": "integer"
+                    },
+                    "seats_left": {},
                     "image": {
                         "type": "string"
                     },
@@ -6171,6 +6215,8 @@
                     "venue_address_2nd",
                     "venue_map_url",
                     "capacity",
+                    "seats_taken",
+                    "seats_left",
                     "image",
                     "status",
                     "updated_at"
