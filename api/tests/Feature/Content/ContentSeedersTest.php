@@ -13,7 +13,7 @@ it('seeds core sections on and optional sections off', function () {
     expect(Section::where('is_visible', true)->orderBy('sort_order')->pluck('key')->all())
         ->toBe(['hero', 'about', 'services', 'contact'])
         ->and(Section::where('is_visible', false)->orderBy('sort_order')->pluck('key')->all())
-        ->toBe(['pricing', 'testimonials', 'gallery', 'faq', 'team']);
+        ->toBe(['testimonials', 'gallery', 'team']);
 });
 
 it('seeds default settings, permissions, menus and admin grants', function () {

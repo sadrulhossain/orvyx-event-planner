@@ -5,7 +5,7 @@ import type { paths } from '@gd/api-types'
  * the generated OpenAPI types, so a wrong path or payload is a compile error.
  *
  *   const api = createClient({ baseUrl: 'http://api.example.test/api', getToken: () => token })
- *   const { data } = await api.get('/v1/faqs/{faq}', { path: { faq: 1 } })
+ *   const { data } = await api.get('/v1/services/{service}', { path: { service: 1 } })
  *
  * Scramble documents resource updates as PUT; the API also accepts PATCH for partial updates,
  * so `patch` reuses the `put` types.

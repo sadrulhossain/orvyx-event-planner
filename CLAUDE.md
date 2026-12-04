@@ -1,4 +1,4 @@
-# gd-business-site-boilerplate
+# orvyx-event-planner
 
 ## Repo map
 - `api/` — Laravel API (PHP 8.5, MariaDB; cache, sessions and queue use the database)
@@ -25,3 +25,10 @@
    (done, deviations, decisions I must make), then STOP and wait for approval.
 8) Commits and PRs: never add a Claude signature, Co-Authored-By trailer, "Generated with" line
    or any other Claude attribution to commit messages, PR descriptions, code or docs. Anywhere.
+
+## Phase workflow
+- One phase per session. Branch `feature/phase-<id>-<slug>` from an up-to-date `main`.
+- Work, then run `make check` once (needs `make up`). Tick the phase in docs/PHASES.md, commit "phase <ID>: title" (plain message),
+  push the branch, give the pull request link, then STOP and wait for the manual merge.
+- Nothing in this repository may refer to the project it was started from. Images built here keep this repository's names.
+- No version pinning: only the base commit hash is recorded (docs/DECISIONS.md).

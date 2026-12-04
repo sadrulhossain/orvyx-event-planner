@@ -23,9 +23,9 @@ afterEach(cleanup)
 
 describe('RequireAuth', () => {
   it('starts sign-in for a visitor without a session and hides the page', () => {
-    at('/faqs?page=2', <RequireAuth>secret page</RequireAuth>)
+    at('/services?page=2', <RequireAuth>secret page</RequireAuth>)
 
-    expect(startLogin).toHaveBeenCalledWith('/faqs?page=2')
+    expect(startLogin).toHaveBeenCalledWith('/services?page=2')
     expect(screen.queryByText('secret page')).toBeNull()
     expect(screen.getByRole('status').textContent).toContain('Signing in')
   })
@@ -50,24 +50,24 @@ describe('RequireAuth', () => {
 
 describe('RequirePermission', () => {
   it('renders the page when the user holds the permission', () => {
-    useAuth.getState().setUser(me(['faqs.view']))
-    at('/faqs', <RequirePermission permission="faqs.view">faq page</RequirePermission>)
+    useAuth.getState().setUser(me(['services.view']))
+    at('/services', <RequirePermission permission="services.view">services page</RequirePermission>)
 
-    expect(screen.getByText('faq page')).toBeTruthy()
+    expect(screen.getByText('services page')).toBeTruthy()
   })
 
   it('shows the 403 page when the permission is missing', () => {
-    useAuth.getState().setUser(me(['posts.view']))
-    at('/faqs', <RequirePermission permission="faqs.view">faq page</RequirePermission>)
+    useAuth.getState().setUser(me(['testimonials.view']))
+    at('/services', <RequirePermission permission="services.view">services page</RequirePermission>)
 
-    expect(screen.queryByText('faq page')).toBeNull()
+    expect(screen.queryByText('services page')).toBeNull()
     expect(screen.getByRole('heading', { name: 'Not allowed' })).toBeTruthy()
     expect(screen.getByText('403')).toBeTruthy()
   })
 
   it('shows the 403 page while no user is loaded', () => {
-    at('/faqs', <RequirePermission permission="faqs.view">faq page</RequirePermission>)
+    at('/services', <RequirePermission permission="services.view">services page</RequirePermission>)
 
-    expect(screen.queryByText('faq page')).toBeNull()
+    expect(screen.queryByText('services page')).toBeNull()
   })
 })

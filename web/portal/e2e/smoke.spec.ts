@@ -40,15 +40,3 @@ test('contact form submits', async ({ page }) => {
   await expect(page.getByRole('status')).toBeVisible()
 })
 
-test('blog detail', async ({ page }) => {
-  await page.goto('/blog')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  const first = page.locator('main a[href*="/blog/"]').first()
-  test.skip((await first.count()) === 0, 'no published posts')
-
-  await first.click()
-  await expect(page).toHaveURL(/\/blog\/[a-z0-9-]+$/)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  // A script's text is not rendered, so read textContent rather than the visible text.
-  await expect.poll(() => page.locator('script[type="application/ld+json"]').first().evaluate((el) => el.textContent)).toContain('"Article"')
-})

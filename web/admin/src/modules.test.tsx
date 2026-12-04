@@ -57,7 +57,7 @@ describe('module configs', () => {
   it('roles: permissions matrix is built from permission names', () => {
     const r = byKey('roles').fields.find((f) => f.name === 'permissions')!
     expect(r.optionsFrom?.endpoint).toBe('/v1/permissions')
-    expect(permissionOption('faqs.view')).toEqual({ value: 'faqs.view', label: 'view', group: 'faqs' })
+    expect(permissionOption('services.view')).toEqual({ value: 'services.view', label: 'view', group: 'services' })
     expect(permissionOption('dashboard.view').group).toBe('dashboard')
   })
 

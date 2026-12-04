@@ -8,7 +8,7 @@ beforeEach(function () {
 });
 
 it('returns 403 json when the permission is missing', function () {
-    actingAsRole('editor', ['posts.view']);
+    actingAsRole('editor', ['services.view']);
 
     $this->getJson('/api/v1/_test/secret')
         ->assertForbidden()
