@@ -84,3 +84,10 @@ Paid tickets stay pending and are confirmed by hand (no payment gateway). The wa
 An event's ticket types, speakers and sessions are edited on the event's own page (scoped `CrudPage` lists) rather than three separate menu entries, because they only make sense
 inside one event. The check-in screen reuses the registrations API (`q` search, `checked_in` filter) and adds no endpoint. The CSV export is a streamed API response, not built in the browser,
 so it stays complete beyond the 50 rows of one list page.
+
+## 015 - Event portal: dates, caching, forms without captcha
+Every date on the site is shown in Asia/Dhaka (`EVENTS_TIMEZONE` on the API, `EVENT_TZ` in the portal) whatever the visitor's or server's timezone; datetimes stay UTC in the database. The `month` filter
+and the confirmation email use the same zone. Event pages are cached for 60 seconds (seat counts move with every sale) and tagged with every table they are built from, so an admin edit refreshes them at once;
+a registration confirmation is never cached. Registration and enquiry are throttled per IP and use the honeypot, not the contact form's captcha: a captcha in front of buying a ticket costs more sign-ups than it stops.
+The reference code is the only secret of the confirmation page, which shows the name, tickets and status but never the phone or email. The confirmation email is queued and written in the language the visitor registered in.
+Enquiries are private (not observed by the content webhook) and are managed in the admin Enquiries list (status new, contacted, closed).

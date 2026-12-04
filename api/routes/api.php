@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\ContactController;
 use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\EnquiryController;
 use App\Http\Controllers\Api\V1\EventController;
 use App\Http\Controllers\Api\V1\EventImageController;
 use App\Http\Controllers\Api\V1\EventSessionController;
@@ -58,6 +59,9 @@ Route::prefix('v1')->group(function (): void {
 
     // Registration form: throttled per visitor; capacity is checked inside the service.
     Route::post('public/events/{slug}/registrations', [PublicEventController::class, 'register'])->middleware('throttle:registration');
+
+    Route::get('public/registrations/{code}', [PublicEventController::class, 'registration'])->where('code', 'EV-[A-Z2-9]{8}')->middleware('throttle:lookup');
+    Route::post('enquiries', [EnquiryController::class, 'store'])->middleware('throttle:enquiry');
 
     // Contact form: captcha first, then the throttled submit.
     Route::get('public/captcha', [ContactController::class, 'captcha'])->middleware('throttle:30,1');
@@ -127,6 +131,7 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('ticket-types', TicketTypeController::class)->parameters(['ticket-types' => 'ticket_type']);
         Route::get('registrations/export', [RegistrationController::class, 'export'])->middleware('can:registrations.export');
         Route::apiResource('registrations', RegistrationController::class)->only(['index', 'show', 'update']);
+        Route::apiResource('enquiries', EnquiryController::class)->only(['index', 'show', 'update', 'destroy']);
 
         // Contact inbox (no create/delete)
         Route::apiResource('contact-messages', ContactMessageController::class)

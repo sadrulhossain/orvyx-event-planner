@@ -63,6 +63,27 @@ export const eventModules: CrudConfig[] = [
     ],
   },
   {
+    // Enquiries come from the public form; the planner reads them and sets the status.
+    key: 'enquiries',
+    path: '/enquiries',
+    title: 'Enquiries',
+    noun: 'Enquiry',
+    endpoint: '/v1/enquiries',
+    canCreate: false,
+    rowLabel: (r) => String(r.name),
+    columns: [
+      { key: 'created_at', header: 'Received', render: (r) => when(r.created_at) },
+      { key: 'name', header: 'From', render: (r) => `${String(r.name)} (${String(r.phone)})` },
+      { key: 'type', header: 'Type', render: (r) => String((r.type as { name?: string } | null)?.name ?? '') },
+      { key: 'event_date', header: 'Date' },
+      { key: 'guests', header: 'Guests' },
+      { key: 'budget', header: 'Budget', render: (r) => (r.budget ? bdt(r.budget) : '') },
+      { key: 'message', header: 'Message', render: (r) => <span className="whitespace-pre-line">{String(r.message)}</span> },
+      { key: 'status', header: 'Status' },
+    ],
+    fields: [{ name: 'status', label: 'Status', type: 'select', required: true, options: [{ value: 'new', label: 'New' }, { value: 'contacted', label: 'Contacted' }, { value: 'closed', label: 'Closed' }] }],
+  },
+  {
     key: 'event_types',
     path: '/event-types',
     title: 'Event types',

@@ -15,6 +15,7 @@ class GalleryItemResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'event_id' => $this->event_id,
             'title' => $this->title,
             'title_2nd' => $this->title_2nd,
             'caption' => $this->caption,

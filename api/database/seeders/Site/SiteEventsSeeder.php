@@ -2,6 +2,7 @@
 
 namespace Database\Seeders\Site;
 
+use App\Models\Enquiry;
 use App\Models\Event;
 use App\Models\EventType;
 use App\Models\Registration;
@@ -46,10 +47,11 @@ class SiteEventsSeeder extends Seeder
     {
         $this->call(EventsModuleSeeder::class);
         mt_srand(2026);
-        $today = CarbonImmutable::today();
+        $today = CarbonImmutable::today(config('events.timezone'));
 
         foreach (self::EVENTS as $slug => [$type, $title, $title2, $days, $hours, $venue, $venue2, $capacity, $summary]) {
-            $start = $today->addDays($days)->setTime(10, 0);
+            // 10:00 on the event's day in the event timezone, stored in UTC.
+            $start = $today->addDays($days)->setTime(10, 0)->utc();
             $event = Event::query()->updateOrCreate(['slug' => $slug], [
                 'event_type_id' => EventType::query()->where('slug', $type)->value('id'),
                 'title' => $title,
@@ -77,6 +79,32 @@ class SiteEventsSeeder extends Seeder
 
             // Events that have started (past ones and the one running today) get some check-in marks.
             $this->addRegistrations($event, $days <= 0);
+        }
+
+        $this->addEnquiries();
+    }
+
+    private function addEnquiries(): void
+    {
+        $rows = [
+            ['Salma Akter', '01811111111', 'wedding', 120, 40, 'A reception for 150 guests, outdoors if possible, with a Bengali menu.'],
+            ['Mahbub Alam', '01922222222', 'corporate', 60, 25, 'Our yearly sales conference: two days, 120 people, with a venue that has rooms for breakouts.'],
+            ['Shirin Sultana', '01733333333', 'birthday', 21, 8, 'A surprise 50th birthday for my mother, about 40 relatives, home-style food.'],
+            ['Jahid Islam', '01644444444', 'conference', 90, 70, 'A one-day developer meetup in Rajshahi, 200 seats, speakers already confirmed.'],
+        ];
+        $budgets = [450000, 900000, 120000, 350000];
+
+        foreach ($rows as $i => [$name, $phone, $type, $days, $guests, $message]) {
+            Enquiry::query()->firstOrCreate(['phone' => $phone], [
+                'name' => $name,
+                'email' => strtolower(str_replace(' ', '.', $name)).'@example.test',
+                'event_type_id' => EventType::query()->where('slug', $type)->value('id'),
+                'event_date' => now()->addDays($days)->toDateString(),
+                'guests' => $guests * 3,
+                'budget' => $budgets[$i],
+                'message' => $message,
+                'status' => $i === 3 ? Enquiry::CLOSED : ($i === 2 ? Enquiry::CONTACTED : Enquiry::NEW),
+            ]);
         }
     }
 

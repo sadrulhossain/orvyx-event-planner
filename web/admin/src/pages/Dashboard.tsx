@@ -9,6 +9,7 @@ const CARDS: Record<string, [string, string, string]> = {
   unread_messages: ['Unread messages', '/messages', 'mail'],
   events: ['Events', '/events', 'calendar'],
   registrations: ['Registrations', '/registrations', 'users'],
+  enquiries: ['Enquiries', '/enquiries', 'mail'],
   services: ['Services', '/services', 'briefcase'],
   testimonials: ['Testimonials', '/testimonials', 'message-square'],
   team: ['Team members', '/team', 'users'],

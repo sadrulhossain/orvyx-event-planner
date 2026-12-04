@@ -10,11 +10,13 @@ import { SiteLogo } from './SiteLogo'
 /** Sticky glass header: logo, one link per visible section (the hero is the page top, contact has its own button), Contact. */
 export function Header({ locale, settings, sections, messages }: { locale: string; settings: Settings; sections: Section[]; messages: Messages }) {
   const home = localePath(locale)
-  const links = [
+  const links: { key: string; label: string; href: string }[] = [
     ...sections
       .filter((s) => s.key !== 'hero' && s.key !== 'contact')
       .map((s) => ({ key: s.key, label: s.title, href: SECTION_PAGES[s.key] ? localePath(locale, SECTION_PAGES[s.key]) : `${home}#${s.key}` })),
   ]
+  // Past events and the enquiry form are pages of their own, not sections.
+  links.push({ key: 'past-events', label: messages.nav.past, href: localePath(locale, '/past-events') }, { key: 'enquiry', label: messages.nav.enquiry, href: localePath(locale, '/enquiry') })
   const contact = localePath(locale, '/contact')
   const switcher = locales.length > 1 && <LanguageSwitcher current={locale} label={messages.language.label} locales={locales} unprefixed={defaultLocale} />
 

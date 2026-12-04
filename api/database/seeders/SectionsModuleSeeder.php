@@ -9,6 +9,7 @@ class SectionsModuleSeeder extends ModuleSeeder
     /** key => [title, visible]. Core sections are on, optional ones off until an admin enables them. */
     private const DEFAULTS = [
         'hero' => ['Welcome', true],
+        'events' => ['Upcoming events', true],
         'about' => ['About us', true],
         'services' => ['Our services', true],
         'contact' => ['Contact us', true],

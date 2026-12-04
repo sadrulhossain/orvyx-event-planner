@@ -56,6 +56,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(10)->by($request->ip().'|'.strtolower((string) $request->input('email'))));
         RateLimiter::for('contact', fn (Request $request) => Limit::perMinute(config('contact.per_minute'))->by($request->ip()));
+        RateLimiter::for('enquiry', fn (Request $request) => Limit::perMinute(config('events.enquiries_per_minute'))->by($request->ip()));
+        RateLimiter::for('lookup', fn (Request $request) => Limit::perMinute(config('events.lookups_per_minute'))->by($request->ip()));
         RateLimiter::for('registration', fn (Request $request) => Limit::perMinute(config('events.per_minute'))->by($request->ip()));
 
         Gate::policy(Role::class, RolePolicy::class);
