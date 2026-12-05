@@ -85,6 +85,11 @@ class Event extends Model
     /** Seats held by pending and confirmed registrations (cancelled ones free their seats). */
     public function seatsTaken(): int
     {
+        // Lists preload the sum with withSum(... as seats_taken) to avoid one query per event.
+        if (array_key_exists('seats_taken', $this->attributes)) {
+            return (int) $this->attributes['seats_taken'];
+        }
+
         return (int) $this->registrations()->whereIn('status', Registration::ACTIVE)->sum('quantity');
     }
 

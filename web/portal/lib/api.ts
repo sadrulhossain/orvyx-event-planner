@@ -179,7 +179,7 @@ export async function getSections(locale: string): Promise<Section[]> {
   return rows.filter((section) => section.is_visible)
 }
 
-export async function getList<T>(locale: string, resource: 'services' | 'testimonials' | 'team' | 'gallery' | 'faqs'): Promise<T[]> {
+export async function getList<T>(locale: string, resource: 'services' | 'testimonials' | 'team' | 'gallery'): Promise<T[]> {
   return ((await apiFor(locale).request('GET', `/v1/public/${resource}`)) as Listing<T>).data
 }
 

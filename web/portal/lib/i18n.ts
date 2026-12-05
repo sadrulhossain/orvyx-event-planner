@@ -41,7 +41,7 @@ export function fill(text: string, values: Record<string, string | null | undefi
   return text.replace(/{(\w+)}/g, (_, key: string) => values[key] ?? '')
 }
 
-/** Browser-facing path of `path` ("/", "/blog") in `locale`. `fallback` is the unprefixed locale (the server's default). */
+/** Browser-facing path of `path` ("/", "/events") in `locale`. `fallback` is the unprefixed locale (the server's default). */
 export function localePath(locale: string, path = '/', unprefixed = defaultLocale): string {
   if (locale === unprefixed) return path
 
@@ -49,7 +49,7 @@ export function localePath(locale: string, path = '/', unprefixed = defaultLocal
 }
 
 /**
- * Removes a leading locale prefix from a browser pathname: "/bn/blog" -> "/blog", "/bn" -> "/".
+ * Removes a leading locale prefix from a browser pathname: "/bn/events" -> "/events", "/bn" -> "/".
  * Client components get `all` and `unprefixed` as props because the env vars exist only on the server.
  */
 export function stripLocale(pathname: string, all: string[] = locales, unprefixed = defaultLocale): string {

@@ -42,7 +42,7 @@ class PublicEventController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Event::query()->public()->with('type');
+        $query = Event::query()->public()->with('type')->withSum(['registrations as seats_taken' => fn ($q) => $q->whereIn('status', Registration::ACTIVE)], 'quantity');
 
         if ($request->filled('type')) {
             $query->whereHas('type', fn ($q) => $q->where('slug', $request->query('type')));
@@ -70,7 +70,12 @@ class PublicEventController extends Controller
      */
     public function show(string $slug): PublicEventResource
     {
-        $event = Event::query()->public()->where('slug', $slug)->with(['type', 'sessions', 'speakers', 'ticketTypes', 'gallery'])->firstOrFail();
+        $event = Event::query()->public()->where('slug', $slug)
+            ->withSum(['registrations as seats_taken' => fn ($q) => $q->whereIn('status', Registration::ACTIVE)], 'quantity')
+            ->with([
+                'type', 'sessions', 'speakers', 'gallery',
+                'ticketTypes' => fn ($q) => $q->withSum(['registrations as seats_taken' => fn ($r) => $r->whereIn('status', Registration::ACTIVE)], 'quantity'),
+            ])->firstOrFail();
 
         return new PublicEventResource($event, detail: true);
     }
