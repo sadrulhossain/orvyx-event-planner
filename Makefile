@@ -7,7 +7,7 @@ define quiet
 mkdir -p .cache; $(1) >$(LOG) 2>&1 || { tail -n 20 $(LOG); exit 1; }
 endef
 
-.PHONY: up down ports versions security t check env openapi web e2e backup
+.PHONY: up down ports versions security t check env openapi web e2e backup demo demo-reset
 
 env:
 	@[ -f .env ] || { cp .env.example .env; sed -i.bak "s|^APP_KEY=.*|APP_KEY=base64:$$(openssl rand -base64 32)|" .env; rm -f .env.bak; echo "created .env from .env.example (APP_KEY generated; change the passwords)"; }
@@ -77,3 +77,12 @@ web:
 # Login + dashboard screenshots (web/admin/e2e/screenshots). Needs the stack up and E2E_EMAIL / E2E_PASSWORD of a user with dashboard.view in the environment.
 e2e:
 	@$(COMPOSE) --profile e2e run --rm --no-deps -T e2e npx playwright test 2>&1 | tail -n 15
+
+# demo data (events, tickets, registrations, content in both languages); safe to run again. Needs the stack up.
+demo:
+	@$(COMPOSE) exec -T php php artisan db:seed --class='Database\Seeders\Site\SiteDataSeeder' --force 2>&1 | tail -n 5
+	@echo "demo data loaded"
+
+# wipe the database and reload the demo; refused in production. make demo-reset FORCE=1 skips the question.
+demo-reset:
+	@$(COMPOSE) exec $(if $(FORCE),-T,) php php artisan demo:reset $(if $(FORCE),--force,)

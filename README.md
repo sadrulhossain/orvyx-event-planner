@@ -1,7 +1,7 @@
 # orvyx-event-planner
 
-A small-business website you can run on one VPS: a public portal (Next.js) in two languages, an admin app (React) to edit everything,
-and a Laravel API behind both. Content: hero, about us, sections, services, team, testimonials, gallery, contact inbox, settings (logo, favicon, currency, social links), users and roles.
+An event planning website you can run on one VPS: a public portal (Next.js) in two languages where visitors browse events, see a calendar, register and get a QR ticket,
+an admin app (React) to run the events, and a Laravel API behind both. Events, tickets, speakers, sessions, registrations with a waiting list, check-in, reminder emails, an enquiry form for custom events, services, team, testimonials, gallery, contact inbox, settings (logo, favicon, currency, social links), users and roles.
 
 | Part | Where | Stack |
 |------|-------|-------|
@@ -30,12 +30,12 @@ Then open (the `.localhost` names resolve to your machine in modern browsers; no
 | http://orvyx-events.localhost:37080 | Portal (`/bn` for the second language when enabled) |
 | http://admin.orvyx-events.localhost:37080 | Admin (sign in with the superadmin below) |
 | http://api.orvyx-events.localhost:37080/docs/api | API reference (Scramble, dev only) |
-| http://localhost:37026 | Mailpit, catches the contact-form mail |
+| http://localhost:37026 | Mailpit, catches the registration, reminder and contact mail |
 
 First run only: set `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` and `OAUTH_ADMIN_REDIRECT_URI` in `api/.env` (copy `api/.env.example`), then
 `docker compose exec php php artisan migrate --seed`. Change every `change-me` in `.env`.
 
-Optional demo content in English and the second language (not part of `DatabaseSeeder`): `docker compose exec php php artisan db:seed --class="Database\Seeders\Site\SiteDataSeeder"`. Logo and favicon are uploaded in the admin under Settings; the built-in ones show until then. Footer credit: Powered by Orvyx Technologies.
+Demo data (events with tickets, speakers, sessions and registrations, plus services, team and testimonials, in English and the second language): `make demo`, or `docker compose exec php php artisan db:seed --class="Database\Seeders\Site\SiteDataSeeder"`. It is safe to run again. `make demo-reset` wipes the database and reloads the demo (refused when `APP_ENV=production`). Logo and favicon are uploaded in the admin under Settings; the built-in ones show until then. Footer credit: Powered by Orvyx Technologies.
 
 Daily commands:
 
@@ -52,7 +52,7 @@ Daily commands:
 | `sh scripts/check-ports.sh` | host ports from `.env` are free or ours |
 | `docker compose exec -T php php artisan scramble:export --path=storage/openapi.json` | re-export the API spec; move `api/storage/openapi.json` to `packages/api-types/openapi.json`, then `pnpm generate:types` |
 
-The optional `Makefile` wraps these (`make up`, `make t FILTER=...`, `make check`, `make security`, `make openapi`, `make web`); nothing depends on it.
+The optional `Makefile` wraps these (`make up`, `make t FILTER=...`, `make check`, `make security`, `make openapi`, `make web`, `make demo`, `make demo-reset`, `make backup`); nothing depends on it.
 
 Browser tests (Playwright, official image): `docker compose --profile e2e run --rm --no-deps -T -w /app/web/portal e2e npx playwright test`.
 

@@ -160,3 +160,8 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
   Both are for pending and confirmed registrations only and use the `lookup` throttle. The portal relays them at `/api/registration/<code>/ticket|calendar`; the confirmation page shows the QR and an "Add to calendar" link.
 - Reminders: `php artisan events:send-reminders` (scheduled hourly in `routes/console.php`) emails confirmed registrants of published events that start within `EVENTS_REMINDER_HOURS` (default 24), once each (`reminded_at`).
 - Dashboard: `GET /v1/dashboard` adds `events_summary` (upcoming events, seats booked vs capacity, pending, waiting, checked in, next event) for users who may view events and registrations.
+
+## Hardening and demo (phase EV5)
+- Seat sums: public event reads preload `seats_taken` with `withSum` on events and ticket types; `Event::seatsTaken()` and `TicketType::seatsTaken()` use it when present. A new list of events must do the same (see `PublicQueriesTest`).
+- Demo: `make demo` loads `SiteDataSeeder` (idempotent); `make demo-reset` runs `php artisan demo:reset` (migrate:fresh, seeders, demo data), which refuses when `APP_ENV=production`. Demo data lives only in `Database\Seeders\Site`.
+- Backups: `COMPOSE="docker compose" BACKUP_DIR=.cache/bk sh scripts/backup.sh` backs up the dev stack; restore with `restore.sh <dir>`. Results of the EV5 drill: docs/SECURITY.md.

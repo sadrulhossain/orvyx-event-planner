@@ -47,6 +47,11 @@ class TicketType extends Model
 
     public function seatsTaken(): int
     {
+        // Preloaded with withSum(... as seats_taken) on the public detail query.
+        if (array_key_exists('seats_taken', $this->attributes)) {
+            return (int) $this->attributes['seats_taken'];
+        }
+
         return (int) $this->registrations()->whereIn('status', Registration::ACTIVE)->sum('quantity');
     }
 

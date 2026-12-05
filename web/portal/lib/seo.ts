@@ -9,7 +9,7 @@ export function siteUrl(): string {
 
 export const absolute = (path: string): string => `${siteUrl()}${path}`
 
-/** Canonical plus one hreflang per locale (and x-default) for the same page. Paths are unprefixed ("/blog"). */
+/** Canonical plus one hreflang per locale (and x-default) for the same page. Paths are unprefixed ("/events"). */
 export function alternates(locale: string, path: string): NonNullable<Metadata['alternates']> {
   return {
     canonical: localePath(locale, path),

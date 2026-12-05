@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { defaultLocale, locales } from './lib/i18n'
 
 /**
- * Locale routing. The default locale has no URL prefix: "/blog" is rewritten to the internal "/<default>/blog", and an
- * explicit "/<default>/blog" redirects to "/blog" so each page has one address. The second locale keeps its "/<code>" prefix.
+ * Locale routing. The default locale has no URL prefix: "/events" is rewritten to the internal "/<default>/events", and an
+ * explicit "/<default>/events" redirects to "/events" so each page has one address. The second locale keeps its "/<code>" prefix.
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl

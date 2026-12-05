@@ -62,3 +62,19 @@ Next 16.4.5 and later (3 Nov 2026 release) and PHP 8.5.12 (21 Oct 2026, PHP2Shel
 - Speed fix: `not-found.tsx` read `headers()`, which made every locale route dynamic (no ISR, about 500 ms server time). It now takes the locale from the URL, so Home, About, Services, Contact, FAQ, Gallery, Privacy,
   Terms and the post and service detail pages are built once and revalidated hourly or by the tag webhook. The blog index stays dynamic (it reads `?page` and `?category`); its API reads are still cached.
   A production build needs the API reachable at build time.
+
+## Events review (phase EV5, 2026-12-05)
+
+Scope: the event routes added in EV1 to EV4 (public and admin), the emails, the QR and calendar files, backups, query load.
+
+| Area | Result |
+|------|--------|
+| Route audit | `php artisan security:routes`: every authenticated route has a permission or policy check, no allowlist entries added. |
+| Public writes | Registration (`throttle:registration`, honeypot `website`), enquiry (`throttle:enquiry`, honeypot) and the waiting list (same endpoint, `join_waitlist`). Seats are counted under a row lock on the event, so concurrent bookings cannot oversell. |
+| Public reads | A registration lookup returns the name, status, tickets and event only, never the phone or email. The reference code (8 characters from 32, about 1.1 x 10^12 codes) is the only secret; lookups, `ticket.svg` and `event.ics` share `throttle:lookup` (30 a minute). Responses are `no-store`. Only pending and confirmed registrations get a ticket or calendar file. |
+| Generated files | The QR is an SVG built from a fixed alphabet; the portal relay adds `Content-Security-Policy: default-src 'none'`. The `.ics` text escapes `\`, `;`, `,` and newlines and folds long lines, so a name or venue cannot inject calendar fields. |
+| Admin | Registration changes need `registrations.update`, CSV export needs `registrations.export` (cells starting with `=`, `+`, `-`, `@`, tab or CR are quoted as text). Waiting and cancelled registrations cannot be checked in. |
+| Dependencies | `composer audit` reports 6 advisories (laravel/framework numeric validation, symfony/http-kernel, symfony/mailer x2, symfony/routing x2). They are in the lockfile since before EV1 and no phase EV package was added. **Open: needs a dependency bump.** `pnpm audit`, floors and secrets scan are clean. |
+| Performance | The public event list also returned the detail fields (description, sessions, speakers, tickets) for every event after the first, because a resource collection passes the list index as the second constructor argument; fixed with a strict check. The list and detail did one seat query per event and per ticket type; they now preload the sums (`withSum ... as seats_taken`), so the query count no longer grows with the number of events or tickets (`PublicQueriesTest`). `events` is indexed by `(status, starts_at)`, registrations by `(event_id, status)` and `(ticket_type_id, status)`. |
+| Backup test | `scripts/backup.sh` then `scripts/restore.sh` on the dev stack (`COMPOSE="docker compose"`): database dump, uploads and OAuth keys written, gzip and dump trailer verified, restore completed and the row counts matched before and after (251 registrations, 8 events). The production compose file uses the same scripts; a restore on a production-like stack still needs a manual drill. |
+| Not done | A TLS-terminated Lighthouse run on the event pages (the host has no TLS); a penetration test; `make demo-reset` against the dev database was not run in this review (its production guard is tested). |

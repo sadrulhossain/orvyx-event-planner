@@ -16,9 +16,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class PublicEventResource extends JsonResource
 {
-    public function __construct($resource, private readonly bool $detail = false)
+    private readonly bool $detail;
+
+    /** @param  bool|int  $detail  only a real `true` adds the detail: a collection passes the item's list index here */
+    public function __construct($resource, bool|int $detail = false)
     {
         parent::__construct($resource);
+        $this->detail = $detail === true;
     }
 
     /** @return array<int|string, mixed> */
