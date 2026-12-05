@@ -111,7 +111,7 @@ export interface paths {
         };
         /**
          * Dashboard counts
-         * @description Row counts for every module the user may view, plus unread contact messages.
+         * @description Row counts for every module the user may view, plus unread contact messages and, for those who may view events and registrations, `events_summary`.
          *     Modules the user cannot view are left out.
          */
         get: operations["v1.dashboard"];
@@ -649,7 +649,8 @@ export interface paths {
         /**
          * Register for an event (public)
          * @description Books tickets of one ticket type. Free tickets are confirmed at once; paid tickets stay `pending`
-         *     until the organiser confirms the payment. Answers 422 with `quantity` when too few tickets are left.
+         *     until the organiser confirms the payment. Answers 422 with `quantity` when too few tickets are left, unless `join_waitlist` is true:
+         *     then the registration is kept as `waiting` (no seats held) and moves up when seats free up.
          *     Keep the returned `reference_code`.
          */
         post: operations["publicEvent.register"];
@@ -671,6 +672,47 @@ export interface paths {
          * @description For the confirmation page: the registrant's name, status, tickets and event, never the phone or email. The code is the secret; lookups are throttled.
          */
         get: operations["publicEvent.registration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/{code}/ticket.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ticket QR code (public)
+         * @description An SVG image of the QR code that holds the reference code, for the door. Only `pending` and `confirmed` registrations have a ticket;
+         *     others answer 404. The code is the secret; lookups are throttled.
+         */
+        get: operations["publicEvent.ticket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/registrations/{code}/event.ics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar file (public)
+         * @description An iCalendar (.ics) file with the event, to add it to a calendar. Registrations that are cancelled or on the waiting list answer 404.
+         */
+        get: operations["publicEvent.calendar"];
         put?: never;
         post?: never;
         delete?: never;
@@ -899,7 +941,7 @@ export interface paths {
          * Show a section panel
          * @description Title and text (both languages) and image of the hero or about section.
          */
-        get: operations["v1.sectionPanel.show_22"];
+        get: operations["v1.sectionPanel.show_24"];
         put?: never;
         post?: never;
         delete?: never;
@@ -909,7 +951,7 @@ export interface paths {
          * Update a section panel
          * @description Partial update of the title and text (both languages).
          */
-        patch: operations["v1.sectionPanel.update_23"];
+        patch: operations["v1.sectionPanel.update_25"];
         trace?: never;
     };
     "/v1/hero/image": {
@@ -925,9 +967,9 @@ export interface paths {
          * Upload the section image
          * @description Multipart field `image` (jpeg, png or webp). Replaces the current image.
          */
-        post: operations["v1.sectionPanel.storeImage_24"];
+        post: operations["v1.sectionPanel.storeImage_26"];
         /** Remove the section image */
-        delete: operations["v1.sectionPanel.destroyImage_25"];
+        delete: operations["v1.sectionPanel.destroyImage_27"];
         options?: never;
         head?: never;
         patch?: never;
@@ -944,7 +986,7 @@ export interface paths {
          * Show a section panel
          * @description Title and text (both languages) and image of the hero or about section.
          */
-        get: operations["v1.sectionPanel.show_26"];
+        get: operations["v1.sectionPanel.show_28"];
         put?: never;
         post?: never;
         delete?: never;
@@ -954,7 +996,7 @@ export interface paths {
          * Update a section panel
          * @description Partial update of the title and text (both languages).
          */
-        patch: operations["v1.sectionPanel.update_27"];
+        patch: operations["v1.sectionPanel.update_29"];
         trace?: never;
     };
     "/v1/about/image": {
@@ -970,9 +1012,9 @@ export interface paths {
          * Upload the section image
          * @description Multipart field `image` (jpeg, png or webp). Replaces the current image.
          */
-        post: operations["v1.sectionPanel.storeImage_28"];
+        post: operations["v1.sectionPanel.storeImage_30"];
         /** Remove the section image */
-        delete: operations["v1.sectionPanel.destroyImage_29"];
+        delete: operations["v1.sectionPanel.destroyImage_31"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1874,6 +1916,7 @@ export interface components {
             /** Format: email */
             email: string;
             quantity: number;
+            join_waitlist?: boolean;
             /** @enum {string|null} */
             lang?: "en" | null;
             website?: string;
@@ -2125,7 +2168,7 @@ export interface components {
         /** UpdateRegistrationRequest */
         UpdateRegistrationRequest: {
             /** @enum {string} */
-            status?: "pending" | "confirmed" | "cancelled";
+            status?: "pending" | "confirmed" | "cancelled" | "waiting";
             name?: string;
             phone?: string;
             /** Format: email */
@@ -3817,6 +3860,51 @@ export interface operations {
             };
         };
     };
+    "publicEvent.ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/svg+xml": string;
+                };
+            };
+        };
+    };
+    "publicEvent.calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar; charset=utf-8": string;
+                };
+            };
+        };
+    };
     "registration.export": {
         parameters: {
             query?: never;
@@ -4285,7 +4373,7 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
-    "v1.sectionPanel.show_22": {
+    "v1.sectionPanel.show_24": {
         parameters: {
             query?: never;
             header?: never;
@@ -4309,7 +4397,7 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "v1.sectionPanel.update_23": {
+    "v1.sectionPanel.update_25": {
         parameters: {
             query?: never;
             header?: never;
@@ -4338,7 +4426,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.storeImage_24": {
+    "v1.sectionPanel.storeImage_26": {
         parameters: {
             query?: never;
             header?: never;
@@ -4367,7 +4455,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.destroyImage_25": {
+    "v1.sectionPanel.destroyImage_27": {
         parameters: {
             query?: never;
             header?: never;
@@ -4391,7 +4479,7 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "v1.sectionPanel.show_26": {
+    "v1.sectionPanel.show_28": {
         parameters: {
             query?: never;
             header?: never;
@@ -4415,7 +4503,7 @@ export interface operations {
             403: components["responses"]["AuthorizationException"];
         };
     };
-    "v1.sectionPanel.update_27": {
+    "v1.sectionPanel.update_29": {
         parameters: {
             query?: never;
             header?: never;
@@ -4444,7 +4532,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.storeImage_28": {
+    "v1.sectionPanel.storeImage_30": {
         parameters: {
             query?: never;
             header?: never;
@@ -4473,7 +4561,7 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
-    "v1.sectionPanel.destroyImage_29": {
+    "v1.sectionPanel.destroyImage_31": {
         parameters: {
             query?: never;
             header?: never;

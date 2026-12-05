@@ -16,11 +16,21 @@ const CARDS: Record<string, [string, string, string]> = {
   gallery: ['Gallery items', '/gallery', 'image'],
 }
 
+interface EventsSummary {
+  upcoming_events: number
+  seats_booked: number
+  seats_capacity: number
+  pending: number
+  waiting: number
+  checked_in: number
+  next_event: { id: number; title: string; starts_at: string; seats_left: number } | null
+}
+
 export function Dashboard() {
   const name = useAuth((s) => s.user?.name)
   const counts = useQuery({
     queryKey: ['dashboard'],
-    queryFn: async () => ((await api.request('GET', '/v1/dashboard')) as { data: Record<string, number> }).data,
+    queryFn: async () => ((await api.request('GET', '/v1/dashboard')) as { data: Record<string, number> & { events_summary?: EventsSummary } }).data,
   })
 
   return (
@@ -38,7 +48,7 @@ export function Dashboard() {
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {Object.entries(CARDS)
-          .filter(([key]) => counts.data && key in counts.data)
+          .filter(([key]) => counts.data && typeof counts.data[key] === 'number')
           .map(([key, [label, path, icon]]) => (
             <Link key={key} to={path} className="card group p-4 transition hover:-translate-y-0.5 hover:border-primary-400 hover:shadow-md">
               <span className="flex size-10 items-center justify-center rounded-lg bg-primary-100 text-primary-600 transition group-hover:bg-primary-600 group-hover:text-white">
@@ -51,6 +61,45 @@ export function Dashboard() {
             </Link>
           ))}
       </div>
+
+      {counts.data?.events_summary && <EventsSummaryPanel summary={counts.data.events_summary} />}
+    </section>
+  )
+}
+
+/** Upcoming events at a glance: seats against capacity, what needs action, and the next event. */
+function EventsSummaryPanel({ summary }: { summary: EventsSummary }) {
+  const stats: [string, string, number | string][] = [
+    ['Upcoming events', 'upcoming_events', summary.upcoming_events],
+    ['Seats booked', 'seats_booked', `${summary.seats_booked} / ${summary.seats_capacity}`],
+    ['Waiting for payment', 'pending', summary.pending],
+    ['On the waiting list', 'waiting', summary.waiting],
+    ['Checked in', 'checked_in', summary.checked_in],
+  ]
+  const next = summary.next_event
+
+  return (
+    <section aria-labelledby="events-summary" className="card space-y-4 p-4 sm:p-6">
+      <h2 id="events-summary" className="text-xl font-bold">
+        Events summary
+      </h2>
+      <dl className="grid grid-cols-2 gap-4 md:grid-cols-5">
+        {stats.map(([label, key, value]) => (
+          <div key={key}>
+            <dt className="text-ink-muted">{label}</dt>
+            <dd className="text-2xl font-bold" data-testid={`summary-${key}`}>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {next ? (
+        <p>
+          Next event: <Link to={`/events/${next.id}`} className="font-semibold text-primary-700 hover:underline">{next.title}</Link>, {new Date(next.starts_at).toLocaleString()} ({next.seats_left} seats left)
+        </p>
+      ) : (
+        <p className="text-ink-muted">No upcoming events.</p>
+      )}
     </section>
   )
 }

@@ -22,6 +22,7 @@ class StoreRegistrationRequest extends FormRequest
             'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{6,30}$/'],
             'email' => ['required', 'email:rfc', 'max:190'],
             'quantity' => ['required', 'integer', 'min:1', 'max:10'],
+            'join_waitlist' => ['sometimes', 'boolean'],
             'lang' => ['nullable', 'string', Rule::in(config('locales.supported'))],
             'website' => ['prohibited'],
         ];

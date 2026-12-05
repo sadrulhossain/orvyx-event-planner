@@ -29,7 +29,7 @@ export default async function RegisterPage({ params }: Props) {
 
   const t = getMessages(locale).events
   const tickets = (event.ticket_types ?? [])
-    .filter((x) => x.on_sale && x.seats_left !== 0)
+    .filter((x) => x.on_sale)
     .map((x) => ({ id: x.id, label: x.name, amount: Number(x.price), priceLabel: Number(x.price) === 0 ? t.free : formatPrice(x.price, settings, locale), max: x.seats_left ?? 10 }))
 
   return (

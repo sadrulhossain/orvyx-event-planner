@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasSecondLanguage;
 use App\Services\HtmlSanitizer;
+use App\Services\RegistrationService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -91,6 +92,16 @@ class Event extends Model
     public function seatsLeft(): int
     {
         return max(0, $this->capacity - $this->seatsTaken());
+    }
+
+    protected static function booted(): void
+    {
+        // A bigger capacity frees seats for the waiting list.
+        static::updated(function (Event $event): void {
+            if ($event->wasChanged(['capacity', 'status'])) {
+                app(RegistrationService::class)->promoteWaiting($event->id);
+            }
+        });
     }
 
     /** @return Attribute<string|null, string|null> */

@@ -180,7 +180,9 @@
       "errorGeneric": "Something went wrong. Please try again.",
       "paidNote": "This ticket is paid. We hold your seat and confirm it once we receive your payment; we will contact you.",
       "freeNote": "This ticket is free: your registration is confirmed at once.",
-      "noTickets": "No tickets are on sale for this event."
+      "noTickets": "No tickets are on sale for this event.",
+      "waitlistNote": "Not enough tickets are left for this number, so you will join the waiting list. No seats are held; we email you if seats open up.",
+      "submitWaitlist": "Join the waiting list"
     },
     "confirm": {
       "titleConfirmed": "You are registered",
@@ -197,11 +199,18 @@
       "statuses": {
         "pending": "Waiting for payment",
         "confirmed": "Confirmed",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "waiting": "On the waiting list"
       },
       "browse": "Browse more events",
-      "notFound": "We could not find that registration."
-    }
+      "notFound": "We could not find that registration.",
+      "titleWaiting": "You are on the waiting list",
+      "waiting": "The event is full for now. No seats are held yet. If seats open up we will email you and confirm your registration, oldest first.",
+      "ticket": "Your ticket",
+      "qrAlt": "QR code of your ticket, scan it at the door",
+      "calendar": "Add to calendar"
+    },
+    "joinWaitlist": "Join the waiting list"
   },
   "pastPage": {
     "title": "Past events",

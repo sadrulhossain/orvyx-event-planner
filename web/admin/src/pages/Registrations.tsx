@@ -16,6 +16,7 @@ const STATUSES = [
   { value: 'pending', label: 'Pending' },
   { value: 'confirmed', label: 'Confirmed' },
   { value: 'cancelled', label: 'Cancelled' },
+  { value: 'waiting', label: 'Waiting list' },
 ]
 
 /** Why a status change was refused (for example no seats left to restore a cancelled registration). */

@@ -31,6 +31,8 @@ export function RegisterForm({ slug, tickets, locale, confirmBase, currencyLabel
   const ticket = tickets.find((t) => String(t.id) === values.ticket)
   const quantity = Math.max(1, Number.parseInt(values.quantity, 10) || 1)
   const total = ticket ? ticket.amount * quantity : 0
+  // More tickets than are left: the registration joins the waiting list and holds no seats.
+  const waitlist = ticket !== undefined && quantity > ticket.max
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -42,7 +44,7 @@ export function RegisterForm({ slug, tickets, locale, confirmBase, currencyLabel
       const response = await fetch(`/api/events/${encodeURIComponent(slug)}/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ ticket_type_id: Number(values.ticket), quantity, name: values.name, phone: values.phone, email: values.email, lang: locale, website: values.website || undefined }),
+        body: JSON.stringify({ ticket_type_id: Number(values.ticket), quantity, name: values.name, phone: values.phone, email: values.email, lang: locale, join_waitlist: waitlist || undefined, website: values.website || undefined }),
       })
 
       if (response.ok) {
@@ -121,7 +123,7 @@ export function RegisterForm({ slug, tickets, locale, confirmBase, currencyLabel
           type="number"
           inputMode="numeric"
           min={1}
-          max={Math.min(10, ticket?.max ?? 10)}
+          max={10}
           required
           aria-invalid={errors.quantity ? true : undefined}
           className={`${control} max-w-32`}
@@ -140,6 +142,11 @@ export function RegisterForm({ slug, tickets, locale, confirmBase, currencyLabel
         <input id="reg-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => set('website')(e.target.value)} />
       </div>
 
+      {waitlist && (
+        <p role="status" className="rounded-md border border-line bg-surface p-3 text-ink">
+          {messages.waitlistNote}
+        </p>
+      )}
       <p className="text-sm text-ink-muted">{ticket && ticket.amount > 0 ? messages.paidNote : messages.freeNote}</p>
       {ticket && ticket.amount > 0 && (
         <p className="text-lg font-semibold">
@@ -148,7 +155,7 @@ export function RegisterForm({ slug, tickets, locale, confirmBase, currencyLabel
       )}
 
       <button type="submit" disabled={sending} className={`${btnPrimary} w-full sm:w-auto disabled:opacity-60`}>
-        {sending ? messages.sending : messages.submit}
+        {sending ? messages.sending : waitlist ? messages.submitWaitlist : messages.submit}
       </button>
     </form>
   )

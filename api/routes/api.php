@@ -61,6 +61,8 @@ Route::prefix('v1')->group(function (): void {
     Route::post('public/events/{slug}/registrations', [PublicEventController::class, 'register'])->middleware('throttle:registration');
 
     Route::get('public/registrations/{code}', [PublicEventController::class, 'registration'])->where('code', 'EV-[A-Z2-9]{8}')->middleware('throttle:lookup');
+    Route::get('public/registrations/{code}/ticket.svg', [PublicEventController::class, 'ticket'])->where('code', 'EV-[A-Z2-9]{8}')->middleware('throttle:lookup');
+    Route::get('public/registrations/{code}/event.ics', [PublicEventController::class, 'calendar'])->where('code', 'EV-[A-Z2-9]{8}')->middleware('throttle:lookup');
     Route::post('enquiries', [EnquiryController::class, 'store'])->middleware('throttle:enquiry');
 
     // Contact form: captcha first, then the throttled submit.

@@ -26,6 +26,8 @@ return [
     | timezone: where the events happen. Month filters and emails use it; datetimes are stored in UTC.
     */
 
+    'reminder_hours' => (int) env('EVENTS_REMINDER_HOURS', 24),
+
     'timezone' => env('EVENTS_TIMEZONE', 'Asia/Dhaka'),
 
 ];

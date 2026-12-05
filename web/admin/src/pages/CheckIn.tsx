@@ -95,8 +95,8 @@ export function CheckInPage() {
               </p>
             </div>
             <div className="flex gap-2">
-              {r.status === 'cancelled' ? (
-                <span className="text-danger">Cancelled</span>
+              {r.status === 'cancelled' || r.status === 'waiting' ? (
+                <span className="text-danger">{r.status === 'waiting' ? 'On the waiting list' : 'Cancelled'}</span>
               ) : r.checked_in_at ? (
                 <IconButton showText variant="secondary" icon="x" label="Undo" disabled={arrive.isPending} onClick={() => arrive.mutate({ id: r.id, undo: true })} />
               ) : (

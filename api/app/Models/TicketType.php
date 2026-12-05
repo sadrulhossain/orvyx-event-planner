@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasSecondLanguage;
+use App\Services\RegistrationService;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,6 +54,16 @@ class TicketType extends Model
     public function seatsLeft(): int
     {
         return max(0, min($this->quantity - $this->seatsTaken(), $this->event->seatsLeft()));
+    }
+
+    protected static function booted(): void
+    {
+        // More tickets of a type free seats for the waiting list.
+        static::updated(function (TicketType $ticket): void {
+            if ($ticket->wasChanged('quantity')) {
+                app(RegistrationService::class)->promoteWaiting($ticket->event_id);
+            }
+        });
     }
 
     /** @return array<string, string> */

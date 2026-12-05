@@ -27,13 +27,15 @@ export default async function ConfirmationPage({ params }: Props) {
 
   const pending = registration.status === 'pending'
   const cancelled = registration.status === 'cancelled'
+  const waiting = registration.status === 'waiting'
+  const ticket = !cancelled && !waiting
   const row = 'flex flex-wrap justify-between gap-2 py-2'
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-10 sm:py-14">
-      <h1 className={h1}>{pending ? t.titlePending : t.titleConfirmed}</h1>
+      <h1 className={h1}>{waiting ? t.titleWaiting : pending ? t.titlePending : t.titleConfirmed}</h1>
       <p role="status" className="text-ink-muted">
-        {cancelled ? t.cancelled : pending ? t.pending : t.confirmed}
+        {cancelled ? t.cancelled : waiting ? t.waiting : pending ? t.pending : t.confirmed}
       </p>
 
       <div className="rounded-lg border border-line bg-surface p-6 text-center shadow-soft">
@@ -43,6 +45,17 @@ export default async function ConfirmationPage({ params }: Props) {
         </p>
         <p className="mt-2 text-sm text-ink-muted">{t.keep}</p>
       </div>
+
+      {ticket && (
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-line bg-white p-6 text-center shadow-soft">
+          <p className="text-sm font-semibold tracking-widest text-brand-700 uppercase">{t.ticket}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a generated SVG from our own route handler */}
+          <img src={`/api/registration/${registration.reference_code}/ticket`} alt={t.qrAlt} width={232} height={232} className="size-58" />
+          <a href={`/api/registration/${registration.reference_code}/calendar`} className="font-semibold text-brand-700 hover:underline">
+            {t.calendar}
+          </a>
+        </div>
+      )}
 
       <dl className="divide-y divide-line rounded-lg border border-line bg-surface px-4">
         <div className={row}>

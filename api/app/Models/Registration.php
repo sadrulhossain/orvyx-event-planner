@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  *
  * @property Carbon|null $checked_in_at
  */
-#[Fillable(['event_id', 'ticket_type_id', 'reference_code', 'name', 'phone', 'email', 'quantity', 'status', 'locale', 'checked_in_at'])]
+#[Fillable(['event_id', 'ticket_type_id', 'reference_code', 'name', 'phone', 'email', 'quantity', 'status', 'locale', 'checked_in_at', 'reminded_at'])]
 class Registration extends Model
 {
     public const PENDING = 'pending';
@@ -21,9 +21,11 @@ class Registration extends Model
 
     public const CANCELLED = 'cancelled';
 
-    public const STATUSES = [self::PENDING, self::CONFIRMED, self::CANCELLED];
+    public const WAITING = 'waiting';
 
-    /** Statuses that hold seats. */
+    public const STATUSES = [self::PENDING, self::CONFIRMED, self::CANCELLED, self::WAITING];
+
+    /** Statuses that hold seats (a waiting registration holds none). */
     public const ACTIVE = [self::PENDING, self::CONFIRMED];
 
     /** Letters and digits without look-alikes (no 0/O, 1/I). */
@@ -58,6 +60,6 @@ class Registration extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['quantity' => 'integer', 'checked_in_at' => 'datetime'];
+        return ['quantity' => 'integer', 'checked_in_at' => 'datetime', 'reminded_at' => 'datetime'];
     }
 }

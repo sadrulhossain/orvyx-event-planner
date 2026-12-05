@@ -372,7 +372,7 @@
         "/v1/dashboard": {
             "get": {
                 "operationId": "v1.dashboard",
-                "description": "Row counts for every module the user may view, plus unread contact messages.\nModules the user cannot view are left out.",
+                "description": "Row counts for every module the user may view, plus unread contact messages and, for those who may view events and registrations, `events_summary`.\nModules the user cannot view are left out.",
                 "summary": "Dashboard counts",
                 "tags": [
                     "Dashboard"
@@ -2858,7 +2858,7 @@
         "/v1/public/events/{slug}/registrations": {
             "post": {
                 "operationId": "publicEvent.register",
-                "description": "Books tickets of one ticket type. Free tickets are confirmed at once; paid tickets stay `pending`\nuntil the organiser confirms the payment. Answers 422 with `quantity` when too few tickets are left.\nKeep the returned `reference_code`.",
+                "description": "Books tickets of one ticket type. Free tickets are confirmed at once; paid tickets stay `pending`\nuntil the organiser confirms the payment. Answers 422 with `quantity` when too few tickets are left, unless `join_waitlist` is true:\nthen the registration is kept as `waiting` (no seats held) and moves up when seats free up.\nKeep the returned `reference_code`.",
                 "summary": "Register for an event (public)",
                 "tags": [
                     "PublicEvent"
@@ -2941,6 +2941,91 @@
                                     "required": [
                                         "data"
                                     ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/public/registrations/{code}/ticket.svg": {
+            "get": {
+                "operationId": "publicEvent.ticket",
+                "description": "An SVG image of the QR code that holds the reference code, for the door. Only `pending` and `confirmed` registrations have a ticket;\nothers answer 404. The code is the secret; lookups are throttled.",
+                "summary": "Ticket QR code (public)",
+                "tags": [
+                    "PublicEvent"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "image/svg+xml": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "private, no-store"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/public/registrations/{code}/event.ics": {
+            "get": {
+                "operationId": "publicEvent.calendar",
+                "description": "An iCalendar (.ics) file with the event, to add it to a calendar. Registrations that are cancelled or on the waiting list answer 404.",
+                "summary": "Calendar file (public)",
+                "tags": [
+                    "PublicEvent"
+                ],
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/calendar; charset=utf-8": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "Cache-Control": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "private, no-store"
                                 }
                             }
                         }
@@ -3863,7 +3948,7 @@
         },
         "/v1/hero": {
             "get": {
-                "operationId": "v1.sectionPanel.show_22",
+                "operationId": "v1.sectionPanel.show_24",
                 "description": "Title and text (both languages) and image of the hero or about section.",
                 "summary": "Show a section panel",
                 "tags": [
@@ -3897,7 +3982,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.sectionPanel.update_23",
+                "operationId": "v1.sectionPanel.update_25",
                 "description": "Partial update of the title and text (both languages).",
                 "summary": "Update a section panel",
                 "tags": [
@@ -3945,7 +4030,7 @@
         },
         "/v1/hero/image": {
             "post": {
-                "operationId": "v1.sectionPanel.storeImage_24",
+                "operationId": "v1.sectionPanel.storeImage_26",
                 "description": "Multipart field `image` (jpeg, png or webp). Replaces the current image.",
                 "summary": "Upload the section image",
                 "tags": [
@@ -3992,7 +4077,7 @@
                 }
             },
             "delete": {
-                "operationId": "v1.sectionPanel.destroyImage_25",
+                "operationId": "v1.sectionPanel.destroyImage_27",
                 "summary": "Remove the section image",
                 "tags": [
                     "SectionPanel"
@@ -4027,7 +4112,7 @@
         },
         "/v1/about": {
             "get": {
-                "operationId": "v1.sectionPanel.show_26",
+                "operationId": "v1.sectionPanel.show_28",
                 "description": "Title and text (both languages) and image of the hero or about section.",
                 "summary": "Show a section panel",
                 "tags": [
@@ -4061,7 +4146,7 @@
                 }
             },
             "patch": {
-                "operationId": "v1.sectionPanel.update_27",
+                "operationId": "v1.sectionPanel.update_29",
                 "description": "Partial update of the title and text (both languages).",
                 "summary": "Update a section panel",
                 "tags": [
@@ -4109,7 +4194,7 @@
         },
         "/v1/about/image": {
             "post": {
-                "operationId": "v1.sectionPanel.storeImage_28",
+                "operationId": "v1.sectionPanel.storeImage_30",
                 "description": "Multipart field `image` (jpeg, png or webp). Replaces the current image.",
                 "summary": "Upload the section image",
                 "tags": [
@@ -4156,7 +4241,7 @@
                 }
             },
             "delete": {
-                "operationId": "v1.sectionPanel.destroyImage_29",
+                "operationId": "v1.sectionPanel.destroyImage_31",
                 "summary": "Remove the section image",
                 "tags": [
                     "SectionPanel"
@@ -8210,6 +8295,9 @@
                         "minimum": 1,
                         "maximum": 10
                     },
+                    "join_waitlist": {
+                        "type": "boolean"
+                    },
                     "lang": {
                         "type": [
                             "string",
@@ -9159,7 +9247,8 @@
                         "enum": [
                             "pending",
                             "confirmed",
-                            "cancelled"
+                            "cancelled",
+                            "waiting"
                         ]
                     },
                     "name": {

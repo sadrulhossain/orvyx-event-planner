@@ -151,3 +151,12 @@ singleton reference: Settings. Paths below are relative to `api/app` unless note
 - Fetches of `/public/events` revalidate every 60 s and carry the tags of all tables an event page shows (see `TAGS` in `lib/api.ts`); `/public/registrations/*` is `no-store`.
 - The calendar is a server-rendered month grid: a dot per day on a phone, event names from `sm` up, and the month's events always listed below the grid.
 - API: `GET public/events?month=&per_page=`, `GET public/registrations/{code}` (throttle `lookup`), `POST enquiries` (throttle `enquiry`), `RegistrationConfirmed` and `NewEnquiry` notifications (queued).
+
+## Tickets and reminders (phase EV4)
+- Waiting list: status `waiting` holds no seats (not in `Registration::ACTIVE`). A public booking that does not fit is refused with 422 `quantity`, unless the form sends `join_waitlist: true`; then it is kept as `waiting`.
+  Seats freed by a cancel or waiting change, a bigger event `capacity` or ticket `quantity` call `RegistrationService::promoteWaiting()` (oldest first, one that does not fit is skipped; free tickets become `confirmed`,
+  paid ones `pending`; `WaitlistPromoted` is emailed). Waiting or cancelled registrations cannot be checked in. Staff can move a waiting registration in by confirming it (needs free seats).
+- Ticket: `GET public/registrations/{code}/ticket.svg` (QR of the reference code, `Services/QrCode`, a small in-house encoder: version 1-M, at most 14 bytes, no dependency) and `.../event.ics` (`Services/IcsCalendar`).
+  Both are for pending and confirmed registrations only and use the `lookup` throttle. The portal relays them at `/api/registration/<code>/ticket|calendar`; the confirmation page shows the QR and an "Add to calendar" link.
+- Reminders: `php artisan events:send-reminders` (scheduled hourly in `routes/console.php`) emails confirmed registrants of published events that start within `EVENTS_REMINDER_HOURS` (default 24), once each (`reminded_at`).
+- Dashboard: `GET /v1/dashboard` adds `events_summary` (upcoming events, seats booked vs capacity, pending, waiting, checked in, next event) for users who may view events and registrations.
