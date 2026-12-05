@@ -11,10 +11,13 @@ use App\Models\Event;
 use App\Models\EventType;
 use App\Models\Registration;
 use App\Notifications\RegistrationConfirmed;
+use App\Services\IcsCalendar;
+use App\Services\QrCode;
 use App\Services\RegistrationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
@@ -85,17 +88,47 @@ class PublicEventController extends Controller
     }
 
     /**
+     * Ticket QR code (public)
+     *
+     * An SVG image of the QR code that holds the reference code, for the door. Only `pending` and `confirmed` registrations have a ticket;
+     * others answer 404. The code is the secret; lookups are throttled.
+     */
+    public function ticket(string $code, QrCode $qr): Response
+    {
+        $registration = Registration::query()->where('reference_code', $code)->whereIn('status', Registration::ACTIVE)->firstOrFail();
+
+        return response($qr->svg($registration->reference_code), 200, ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'private, no-store']);
+    }
+
+    /**
+     * Calendar file (public)
+     *
+     * An iCalendar (.ics) file with the event, to add it to a calendar. Registrations that are cancelled or on the waiting list answer 404.
+     */
+    public function calendar(string $code, IcsCalendar $ics): Response
+    {
+        $registration = Registration::query()->where('reference_code', $code)->whereIn('status', Registration::ACTIVE)->with('event')->firstOrFail();
+
+        return response($ics->forRegistration($registration), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.$registration->reference_code.'.ics"',
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /**
      * Register for an event (public)
      *
      * Books tickets of one ticket type. Free tickets are confirmed at once; paid tickets stay `pending`
-     * until the organiser confirms the payment. Answers 422 with `quantity` when too few tickets are left.
+     * until the organiser confirms the payment. Answers 422 with `quantity` when too few tickets are left, unless `join_waitlist` is true:
+     * then the registration is kept as `waiting` (no seats held) and moves up when seats free up.
      * Keep the returned `reference_code`.
      */
     public function register(StoreRegistrationRequest $request, string $slug, RegistrationService $service): JsonResponse
     {
         $event = Event::query()->public()->where('slug', $slug)->firstOrFail();
 
-        $registration = $service->register($event, $request->safe()->only(['ticket_type_id', 'name', 'phone', 'email', 'quantity', 'lang']));
+        $registration = $service->register($event, $request->safe()->only(['ticket_type_id', 'name', 'phone', 'email', 'quantity', 'lang', 'join_waitlist']));
 
         Notification::route('mail', $registration->email)->notify(new RegistrationConfirmed($registration));
 

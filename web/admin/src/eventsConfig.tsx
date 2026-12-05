@@ -14,7 +14,7 @@ export interface Registration {
   phone: string
   email: string
   quantity: number
-  status: 'pending' | 'confirmed' | 'cancelled'
+  status: 'pending' | 'confirmed' | 'cancelled' | 'waiting'
   checked_in_at: string | null
   created_at: string
 }

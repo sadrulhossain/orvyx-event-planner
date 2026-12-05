@@ -105,7 +105,7 @@ export interface PortalEvent {
 
 export interface RegistrationSummary {
   reference_code: string
-  status: 'pending' | 'confirmed' | 'cancelled'
+  status: 'pending' | 'confirmed' | 'cancelled' | 'waiting'
   name: string
   quantity: number
   event: { title: string; slug: string; starts_at: string }

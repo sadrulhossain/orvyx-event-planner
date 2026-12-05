@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RegistrationController extends Controller
@@ -100,6 +101,10 @@ class RegistrationController extends Controller
 
         if (isset($data['status'])) {
             $registration = $service->changeStatus($registration, $data['status']);
+        }
+
+        if ($request->boolean('checked_in') && in_array($registration->status, [Registration::CANCELLED, Registration::WAITING], true)) {
+            throw ValidationException::withMessages(['checked_in' => 'Only a pending or confirmed registration can be checked in.']);
         }
 
         $fill = array_intersect_key($data, array_flip(['name', 'phone', 'email']));

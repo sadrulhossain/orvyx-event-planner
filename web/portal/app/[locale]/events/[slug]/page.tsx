@@ -53,7 +53,9 @@ export default async function EventPage({ params }: Props) {
   const sessions = event.sessions ?? []
   const speakers = event.speakers ?? []
   const photos = (event.gallery ?? []).filter((g) => g.image)
-  const bookable = event.registration_open && event.seats_left !== 0 && tickets.some((x) => x.on_sale && x.seats_left !== 0)
+  const soldOut = event.seats_left === 0 || !tickets.some((x) => x.on_sale && x.seats_left !== 0)
+  // A full event still takes registrations: they go on the waiting list.
+  const bookable = event.registration_open && tickets.some((x) => x.on_sale)
   const byDay = new Map<string, typeof sessions>()
   for (const s of sessions) byDay.set(dayKey(s.starts_at), [...(byDay.get(dayKey(s.starts_at)) ?? []), s])
   const speakerName = (id: number | null) => speakers.find((x) => x.id === id)?.name
@@ -80,12 +82,12 @@ export default async function EventPage({ params }: Props) {
           <div className="flex flex-wrap items-center gap-4 pt-2">
             {bookable ? (
               <Link href={registerHref} className="inline-flex items-center justify-center rounded-full bg-white px-7 py-3.5 font-semibold text-brand-800 shadow-lift transition hover:bg-brand-50">
-                {t.register}
+                {soldOut ? t.joinWaitlist : t.register}
               </Link>
             ) : (
               <p className="rounded-full bg-white/15 px-5 py-2 font-semibold">{note ?? t.closed}</p>
             )}
-            {bookable && note && <p className="font-semibold text-white/90">{note}</p>}
+            {bookable && !soldOut && note && <p className="font-semibold text-white/90">{note}</p>}
           </div>
         </div>
       </header>
@@ -218,7 +220,7 @@ export default async function EventPage({ params }: Props) {
             )}
             {bookable && (
               <Link href={registerHref} className={`${btnPrimary} w-full`}>
-                {t.register}
+                {soldOut ? t.joinWaitlist : t.register}
               </Link>
             )}
           </section>

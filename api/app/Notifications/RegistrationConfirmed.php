@@ -33,15 +33,18 @@ class RegistrationConfirmed extends Notification implements ShouldQueue
         $venue = $second && filled($r->event->venue_name_2nd) ? $r->event->venue_name_2nd : $r->event->venue_name;
         $when = $r->event->starts_at->copy()->timezone(config('events.timezone'))->locale($second ? 'bn' : 'en')->isoFormat('LLLL');
         $pending = $r->status === Registration::PENDING;
+        $waiting = $r->status === Registration::WAITING;
         $site = rtrim((string) config('portal.site_url'), '/');
         $path = ($second ? '/'.config('locales.second') : '').'/registration/'.$r->reference_code;
 
         $mail = (new MailMessage)
             ->subject($pick("Your registration: {$title}", "আপনার নিবন্ধন: {$title}"))
             ->greeting($pick("Hello {$r->name},", "প্রিয় {$r->name},"))
-            ->line($pending
+            ->line($waiting
+                ? $pick('The event is full, so you are on the waiting list. We will email you if seats open up. No seats are held yet.', 'ইভেন্টটি পূর্ণ, তাই আপনি অপেক্ষমাণ তালিকায় আছেন। আসন খালি হলে ইমেইল করা হবে। এখনও কোনো আসন সংরক্ষিত নয়।')
+                : ($pending
                 ? $pick('We received your registration. It will be confirmed once we have your payment.', 'আপনার নিবন্ধন পেয়েছি। পেমেন্ট নিশ্চিত হলে এটি নিশ্চিত করা হবে।')
-                : $pick('Your registration is confirmed.', 'আপনার নিবন্ধন নিশ্চিত হয়েছে।'))
+                : $pick('Your registration is confirmed.', 'আপনার নিবন্ধন নিশ্চিত হয়েছে।')))
             ->line($pick('Reference code: ', 'রেফারেন্স কোড: ').$r->reference_code)
             ->line($pick('Event: ', 'ইভেন্ট: ').$title)
             ->line($pick('When: ', 'কখন: ').$when)
@@ -49,6 +52,10 @@ class RegistrationConfirmed extends Notification implements ShouldQueue
 
         if (filled($venue)) {
             $mail->line($pick('Venue: ', 'স্থান: ').$venue);
+        }
+
+        if ($site !== '' && ! $waiting) {
+            $mail->line($pick('Add it to your calendar: ', 'ক্যালেন্ডারে যোগ করুন: ').$site.'/api/registration/'.$r->reference_code.'/calendar');
         }
 
         if ($site !== '') {
